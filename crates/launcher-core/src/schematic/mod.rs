@@ -4,6 +4,7 @@
 pub mod list;
 pub mod litematic;
 pub mod materials;
+pub mod model;
 pub mod resources;
 
 /// Okunacak en büyük `.litematic` dosyası.
