@@ -54,7 +54,7 @@ const BIRCH: [u8; 3] = [0x80, 0xA7, 0x55];
 const WATER: [u8; 3] = [0x3F, 0x76, 0xE4];
 const REDSTONE: [u8; 3] = [0xFF, 0x00, 0x00];
 
-fn tint_color(state: &BlockState, kind: BlockKind) -> [u8; 3] {
+pub(crate) fn tint_color(state: &BlockState, kind: BlockKind) -> [u8; 3] {
     let p = state.path();
     if kind == BlockKind::Water || p.contains("water") || p == "bubble_column" {
         WATER

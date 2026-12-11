@@ -104,9 +104,23 @@ fn resources_for(store: &InstanceStore, instance_id: &str) -> Result<Option<Reso
 
 /// Bir bloğun simgesi: üst yüzün dokusu, yoksa ilk yüzün dokusu.
 fn icon(models: &mut model::BlockModels, res: &Resources, id: &str) -> Option<String> {
+    // Malzeme listesinde yalnız blok adı var; varyant isteyen bloklar
+    // (merdiven, kütük…) için blockstate'in ilk varyantı kullanılır.
+    let first_variant = res.blockstate(id).and_then(|bs| {
+        let vars = bs.get("variants")?.as_object()?;
+        Some(vars.keys().next()?.clone())
+    });
+    let mut props: Vec<(String, String)> = first_variant
+        .as_deref()
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|kv| kv.split_once('='))
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect();
+    props.sort();
     let state = BlockState {
         name: id.to_owned(),
-        props: Vec::new(),
+        props,
     };
     let baked = models.bake(&state);
     let quad = baked
@@ -118,7 +132,16 @@ fn icon(models: &mut model::BlockModels, res: &Resources, id: &str) -> Option<St
         return None;
     }
     let tex = res.texture(&quad.texture)?;
-    let small = image::imageops::resize(&tex, 16, 16, image::imageops::FilterType::Nearest);
+    let mut small = image::imageops::resize(&tex, 16, 16, image::imageops::FilterType::Nearest);
+    if quad.tint {
+        // Çimen, yaprak, su gibi dokular oyunda boyanır.
+        let c = mesh::tint_color(&state, baked.kind);
+        for p in small.pixels_mut() {
+            for (ch, tint) in p.0.iter_mut().zip(c) {
+                *ch = (u16::from(*ch) * u16::from(tint) / 255) as u8;
+            }
+        }
+    }
     let mut png = Vec::new();
     small
         .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
@@ -271,6 +294,121 @@ mod tests {
         let (_t, s, id) = setup(true);
         let bytes = mesh(&s, &id, "ev.litematic").unwrap().unwrap();
         assert_eq!(&bytes[..4], b"MSCH");
+    }
+
+    /// Gerçek dosyalarla deneme (yalnız okur):
+    /// `MEHBUR_SCHEMATICS=<klasör> MEHBUR_JAR=<client jar> cargo test -p launcher-core --lib real_schematics -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn real_schematics() {
+        let dir = std::env::var("MEHBUR_SCHEMATICS").expect("MEHBUR_SCHEMATICS");
+        let jar = PathBuf::from(std::env::var("MEHBUR_JAR").expect("MEHBUR_JAR"));
+        let res = Resources::open(&[jar]).unwrap();
+        let mut files: Vec<_> = std::fs::read_dir(dir)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "litematic"))
+            .collect();
+        files.sort();
+        // İsteğe bağlı: görsel kontrol için bir dosyanın paketini ve malzemelerini yaz.
+        if let (Ok(out), Ok(name)) = (
+            std::env::var("MEHBUR_DUMP"),
+            std::env::var("MEHBUR_DUMP_FILE"),
+        ) {
+            let f = files
+                .iter()
+                .find(|f| f.file_name().is_some_and(|n| n.to_string_lossy() == name))
+                .unwrap();
+            let lit = litematic::read_file(f).unwrap();
+            let out = PathBuf::from(out);
+            std::fs::write(
+                out.join("mesh.bin"),
+                mesh::encode(&mesh::build(&lit, &res, mesh::MAX_TRIANGLES)),
+            )
+            .unwrap();
+            let en = res.lang("en_us");
+            let mut models = model::BlockModels::new(&res);
+            let mats: Vec<MaterialEntry> = materials::count(&lit)
+                .into_iter()
+                .map(|m| MaterialEntry {
+                    name: resources::display_name(&m.id, &[&en]),
+                    icon: icon(&mut models, &res, &m.id),
+                    id: m.id,
+                    count: m.count,
+                    liquid: m.liquid,
+                })
+                .collect();
+            std::fs::write(
+                out.join("materials.json"),
+                serde_json::to_vec(&mats).unwrap(),
+            )
+            .unwrap();
+        }
+        for f in files {
+            let start = std::time::Instant::now();
+            let lit = match litematic::read_file(&f) {
+                Ok(l) => l,
+                Err(e) => {
+                    println!("{}: OKUNAMADI {e}", f.display());
+                    continue;
+                }
+            };
+            let mats = materials::count(&lit);
+            let packet = mesh::build(&lit, &res, mesh::MAX_TRIANGLES);
+            let mut models = model::BlockModels::new(&res);
+            let missing: Vec<String> = lit
+                .regions
+                .iter()
+                .flat_map(|r| r.palette.iter())
+                .filter(|s| models.bake(s).kind == model::BlockKind::Missing)
+                .map(|s| s.name.clone())
+                .collect();
+            println!(
+                "{}: {:?} blok={} çeşit={} üçgen={} basit={} atlas={}KB süre={:?} bilinmeyen={:?}",
+                f.file_name().unwrap().to_string_lossy(),
+                lit.meta.enclosing,
+                lit.meta.total_blocks,
+                mats.len(),
+                packet.triangles(),
+                packet.simplified,
+                packet.atlas_png.len() / 1024,
+                start.elapsed(),
+                missing
+            );
+        }
+    }
+
+    fn icon_pixel(uri: &str) -> [u8; 4] {
+        use base64::Engine;
+        let b64 = uri.strip_prefix("data:image/png;base64,").unwrap();
+        let png = base64::engine::general_purpose::STANDARD
+            .decode(b64)
+            .unwrap();
+        image::load_from_memory(&png)
+            .unwrap()
+            .to_rgba8()
+            .get_pixel(8, 8)
+            .0
+    }
+
+    #[test]
+    fn icon_for_block_with_variants() {
+        // Sandığın tek varyantı yön ister (`facing=north`); simge için ilk
+        // varyant kullanılır.
+        let (_d, r) = model::tests::fixture();
+        let mut models = model::BlockModels::new(&r);
+        assert!(icon(&mut models, &r, "minecraft:chest").is_some());
+        assert!(icon(&mut models, &r, "minecraft:yok_boyle_blok").is_none());
+    }
+
+    #[test]
+    fn tinted_icon_is_colored() {
+        // Çimen dokusu gri-mavidir; simgede oyundaki gibi yeşile boyanır.
+        let (_d, r) = model::tests::fixture();
+        let mut models = model::BlockModels::new(&r);
+        let px = icon_pixel(&icon(&mut models, &r, "minecraft:short_grass").unwrap());
+        assert!(px[1] > px[2], "{px:?}");
     }
 
     #[test]
