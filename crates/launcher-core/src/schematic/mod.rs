@@ -1,9 +1,11 @@
 //! Litematica şematikleri (K113): `.litematic` dosyalarını okur, listeler,
 //! malzemelerini sayar ve 3D önizleme için mesh üretir. Hiçbir dosyaya yazmaz.
 
+pub mod atlas;
 pub mod list;
 pub mod litematic;
 pub mod materials;
+pub mod mesh;
 pub mod model;
 pub mod resources;
 

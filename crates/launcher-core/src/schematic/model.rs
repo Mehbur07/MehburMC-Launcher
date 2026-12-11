@@ -610,11 +610,11 @@ fn element_quads(el: &Value, textures: &HashMap<String, String>, r: &ModelRef) -
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::schematic::resources::tests::{jar, png};
 
-    fn st(text: &str) -> BlockState {
+    pub(crate) fn st(text: &str) -> BlockState {
         let (name, props) = match text.split_once('[') {
             Some((n, rest)) => (n, rest.trim_end_matches(']')),
             None => (text, ""),
@@ -651,7 +651,7 @@ mod tests {
         "rotation":{"origin":[8,8,8],"axis":"y","angle":45,"rescale":true},
         "faces":{"north":{"texture":"#t","tintindex":0}}}]}"##;
 
-    fn fixture() -> (tempfile::TempDir, Resources) {
+    pub(crate) fn fixture() -> (tempfile::TempDir, Resources) {
         let d = tempfile::tempdir().unwrap();
         let opaque = png(16, 16, [120, 120, 120, 255]);
         let holes = {
