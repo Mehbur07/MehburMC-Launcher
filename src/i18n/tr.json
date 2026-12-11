@@ -266,6 +266,10 @@
       "timeout": "Sunucu zamanında yanıt vermedi.",
       "badResponse": "Bu adreste bir Minecraft sunucusu yanıt vermiyor (ya da çok eski bir sürüm)."
     },
+    "schematic": {
+      "invalid": "Şematik okunamadı ({{path}}): {{reason}}",
+      "tooLarge": "Şematik önizleme için çok büyük ({{path}})."
+    },
     "textures": {
       "authorInvalid": "Bu hesap adı bu kuruluma ait değil; paylaşmak için hesabı yeniden adlandır.",
       "fileMissing": "Görsel yüklenemedi; tekrar dene.",

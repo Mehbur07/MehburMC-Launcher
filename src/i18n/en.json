@@ -266,6 +266,10 @@
       "timeout": "The server did not answer in time.",
       "badResponse": "No Minecraft server answers at this address (or it is a very old version)."
     },
+    "schematic": {
+      "invalid": "Could not read the schematic ({{path}}): {{reason}}",
+      "tooLarge": "The schematic is too large to preview ({{path}})."
+    },
     "textures": {
       "authorInvalid": "This account name does not belong to this installation; rename the account to share.",
       "fileMissing": "The image could not be uploaded; try again.",

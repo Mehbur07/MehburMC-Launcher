@@ -200,6 +200,12 @@ pub enum CoreError {
     #[error("server list {} is invalid: {reason}", path.display())]
     ServerListInvalid { path: PathBuf, reason: String },
 
+    #[error("schematic {} is invalid: {reason}", path.display())]
+    SchematicInvalid { path: PathBuf, reason: String },
+
+    #[error("schematic {} is too large", path.display())]
+    SchematicTooLarge { path: PathBuf },
+
     #[error("server {address} did not answer ({kind:?})")]
     ServerPing {
         address: String,
@@ -269,6 +275,8 @@ impl CoreError {
             Self::ServerAddressInvalid(_) => "server.addressInvalid",
             Self::ServerNotFound(_) => "server.notFound",
             Self::ServerListInvalid { .. } => "server.listInvalid",
+            Self::SchematicInvalid { .. } => "schematic.invalid",
+            Self::SchematicTooLarge { .. } => "schematic.tooLarge",
             Self::ServerPing { kind, .. } => match kind {
                 crate::servers::ping::PingFailure::Unreachable => "server.unreachable",
                 crate::servers::ping::PingFailure::Timeout => "server.timeout",
@@ -366,7 +374,8 @@ impl CoreError {
             Self::ServerAddressInvalid(address)
             | Self::ServerNotFound(address)
             | Self::ServerPing { address, .. } => put("address", address.clone()),
-            Self::ServerListInvalid { path, reason } => {
+            Self::SchematicTooLarge { path } => put("path", path.display().to_string()),
+            Self::ServerListInvalid { path, reason } | Self::SchematicInvalid { path, reason } => {
                 put("path", path.display().to_string());
                 put("reason", reason.clone());
             }
