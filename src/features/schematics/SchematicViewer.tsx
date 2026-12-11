@@ -5,10 +5,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { IconButton } from "../../components/ui";
-import { ipc } from "../../lib/ipc";
+import { ipc, toErrorPayload } from "../../lib/ipc";
 import { decodeMeshPacket, type MeshPacket } from "./meshPacket";
 
-type Status = "loading" | "ready" | "noGame" | "failed";
+type Status = "loading" | "ready" | "noGame" | "tooLarge" | "failed";
 
 /** Atlas PNG'sini three.js dokusuna çevirir (piksel görünümü, Y çevrilmez). */
 async function atlasTexture(png: Uint8Array<ArrayBuffer>): Promise<THREE.Texture> {
@@ -147,8 +147,10 @@ export function SchematicViewer({ instanceId, path }: { instanceId: string; path
           reset.current = () => {};
         };
         if (disposed) cleanup();
-      } catch {
-        if (!disposed) setStatus("failed");
+      } catch (e) {
+        if (disposed) return;
+        // Çok fazla blok: bellek dolmasın diye Rust önizlemeyi reddeder.
+        setStatus(toErrorPayload(e).code === "schematic.tooLarge" ? "tooLarge" : "failed");
       }
     })();
 
@@ -169,9 +171,9 @@ export function SchematicViewer({ instanceId, path }: { instanceId: string; path
           </span>
         </div>
       )}
-      {(status === "noGame" || status === "failed") && (
+      {(status === "noGame" || status === "tooLarge" || status === "failed") && (
         <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">
-          {t(status === "noGame" ? "schematics.viewer.noGame" : "schematics.viewer.failed")}
+          {t(`schematics.viewer.${status}`)}
         </div>
       )}
       {status === "ready" && (

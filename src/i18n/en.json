@@ -1733,6 +1733,7 @@
       "hint": "Drag: rotate · Wheel: zoom · Right drag: pan",
       "simplified": "This build is very large: only its outside is shown.",
       "noGame": "Start this profile once to see the preview (the game's textures are needed).",
+      "tooLarge": "This build is too large for the 3D preview. The material list is still below.",
       "failed": "The 3D preview could not be opened."
     },
     "steps": {

@@ -45,6 +45,29 @@ use super::resources::Resources;
 
 /// Önizlemedeki en çok üçgen sayısı.
 pub const MAX_TRIANGLES: u32 = 3_000_000;
+/// Önizlenecek en çok görünür blok (ızgara belleği bunun üstünde gigabaytlara çıkar).
+pub const MAX_BLOCKS: u64 = 4_000_000;
+/// Hiç çizilmeyen hava türleri (ızgaraya hiç girmez).
+const AIR: &[&str] = &["air", "cave_air", "void_air", "structure_void"];
+
+/// Havası olmayan hücre sayısı (paletten hızlıca).
+pub fn block_count(lit: &Litematic) -> u64 {
+    lit.regions
+        .iter()
+        .map(|r| {
+            let mut uses = vec![0u64; r.palette.len()];
+            for &c in &r.cells {
+                uses[c as usize] += 1;
+            }
+            r.palette
+                .iter()
+                .zip(uses)
+                .filter(|(s, _)| !AIR.contains(&s.path()))
+                .map(|(_, n)| n)
+                .sum::<u64>()
+        })
+        .sum()
+}
 
 /// Sabit renkler (biyom yerine "plains" değerleri).
 const GRASS: [u8; 3] = [0x91, 0xBD, 0x59];
@@ -123,7 +146,16 @@ pub fn build(lit: &Litematic, res: &Resources, max_triangles: u32) -> MeshPacket
                 })
             })
             .collect();
+        let air: Vec<bool> = region
+            .palette
+            .iter()
+            .map(|s| AIR.contains(&s.path()))
+            .collect();
         for (i, &c) in region.cells.iter().enumerate() {
+            // Hava ızgaraya girmez: büyük ama boş yapılar belleği doldurmasın.
+            if air[c as usize] {
+                continue;
+            }
             let (x, z, y) = (i % sx, (i / sx) % sz, i / (sx * sz));
             let pos = [
                 region.min[0] + x as i32,

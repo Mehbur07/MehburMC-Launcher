@@ -1733,6 +1733,7 @@
       "hint": "Sürükle: döndür · Tekerlek: yakınlaştır · Sağ tık: kaydır",
       "simplified": "Bu yapı çok büyük: yalnız dış yüzeyi gösteriliyor.",
       "noGame": "Önizleme için bu profili bir kez başlat (oyunun dokuları gerekli).",
+      "tooLarge": "Bu yapı 3D önizleme için çok büyük. Malzeme listesi yine de aşağıda.",
       "failed": "3D önizleme açılamadı."
     },
     "steps": {

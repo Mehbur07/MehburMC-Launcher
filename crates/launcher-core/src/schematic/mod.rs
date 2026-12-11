@@ -16,7 +16,7 @@ use serde::Serialize;
 use ts_rs::TS;
 
 use crate::auth::avatar;
-use crate::error::Result;
+use crate::error::{self, Result};
 use crate::instance::InstanceStore;
 pub use list::{SchematicEntry, SchematicProfile};
 use resources::Resources;
@@ -196,8 +196,20 @@ pub fn details(
 
 /// 3D önizleme paketi; oyun jar'ı hiç yoksa `None`.
 pub fn mesh(store: &InstanceStore, instance_id: &str, rel: &str) -> Result<Option<Vec<u8>>> {
+    mesh_with_limit(store, instance_id, rel, mesh::MAX_BLOCKS)
+}
+
+fn mesh_with_limit(
+    store: &InstanceStore,
+    instance_id: &str,
+    rel: &str,
+    max_blocks: u64,
+) -> Result<Option<Vec<u8>>> {
     let path = list::resolve(store, instance_id, rel)?;
     let lit = litematic::read_file(&path)?;
+    if mesh::block_count(&lit) > max_blocks {
+        return Err(error::CoreError::SchematicTooLarge { path });
+    }
     let Some(res) = resources_for(store, instance_id)? else {
         return Ok(None);
     };
@@ -409,6 +421,36 @@ mod tests {
         let mut models = model::BlockModels::new(&r);
         let px = icon_pixel(&icon(&mut models, &r, "minecraft:short_grass").unwrap());
         assert!(px[1] > px[2], "{px:?}");
+    }
+
+    #[test]
+    fn mesh_refuses_too_many_blocks() {
+        // Çok fazla görünür blok: bellek dolmasın diye önizleme reddedilir.
+        let (_t, s, id) = setup(true);
+        let err = mesh_with_limit(&s, &id, "ev.litematic", 1).unwrap_err();
+        assert_eq!(err.code(), "schematic.tooLarge");
+        // Su ve tahta: 3 blok; sınır 3 ise çizilir.
+        assert!(
+            mesh_with_limit(&s, &id, "ev.litematic", 3)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn block_count_skips_air() {
+        let lit = litematic::parse(&test_litematic(
+            "x",
+            &[(
+                "r",
+                [0, 0, 0],
+                [4, 1, 1],
+                &["minecraft:air", "minecraft:stone"],
+                &[0, 1, 0, 1],
+            )],
+        ))
+        .unwrap();
+        assert_eq!(mesh::block_count(&lit), 2);
     }
 
     #[test]
