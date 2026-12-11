@@ -1,15 +1,19 @@
 {
-  "version": "0.35.0",
-  "notes": "### Eklendi\n- **Launcher'da aç:** MehburMC Kütüphane sitesindeki bir içeriğin **Launcher'da aç** düğmesi\n  launcher'ı açar (açıksa öne getirir) ve içeriği Kütüphane sekmesinde vurgular; oradan tek tıkla\n  kurabilirsin. Bağlantı hiçbir şeyi kendiliğinden kurmaz.",
-  "pub_date": "2026-11-18T20:15:36Z",
+  "version": "0.36.0",
+  "notes": "### Eklendi\n- **Şematikler:** Litematica kurulu bir profilin varsa kenar çubuğunda yeni **Şematikler** sayfası\n  çıkar. Oyunda kaydettiğin yapıları döndürülebilen 3D önizlemede oyundaki dokularıyla görebilir,\n  kurmak için hangi bloktan kaç tane gerektiğini (malzeme listesi) okuyabilirsin. **Nasıl\n  kullanılır?** düğmesi Litematica'yla yapı kaydetmeyi ve yüklemeyi 3 adımda anlatır.\n\n### Güvenlik\n- İnternetten gelen verileri okuyan kütüphaneler güvenlik açıkları kapatılmış sürümlere güncellendi.",
+  "pub_date": "2026-12-11T21:06:49Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUM1cEliZlJWemRkQmlnTGZkSnlJUGUxbWVWM1pDdzU4VXBCMGtJZ2c4M0dsRTVOU3VvcXRrSlVhMjUva0VDeC9hNzMrZ1BKcnFTMC9idTRnNndtQlF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MDMyODkzCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM1LjAKMjgvTXdRdEswVjcrR1h2YWw1VDY5d3Q0VE82L1FjOU41b3NaVkVEVndYY1hlYzJ5MGlYMkFDRCs0YmhxVXpGcWxGaGtDdEp0OHhCTlJ2dC8wVzNoQ3c9PQo=",
-      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.35.0/MehburMC-Launcher_0.35.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYU51ZmcvcUdxVmltQWl4RVRCc1RUU2h6SVMyQmZIOXlBcmI1KzBSdC9LSHlDdFp3Tytra1NWOU5xU0plS1NhT1NNY25oV2V6UHh5N1UxdW1BY3ZOVnc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIyODcxCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM2LjAKNitqajN5bk9SOWxKWWhHbDNvK3cxTzE3dkZOSkNxMVlXeURITGJKeG9qc0FvcUQzamdZWHRQTFR6RG9yNXozQUZxY0JSMGJlK1NnSEJoZUppelJVQ2c9PQo=",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.0/MehburMC-Launcher_0.36.0_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUM1cEliZlJWemRkQmlnTGZkSnlJUGUxbWVWM1pDdzU4VXBCMGtJZ2c4M0dsRTVOU3VvcXRrSlVhMjUva0VDeC9hNzMrZ1BKcnFTMC9idTRnNndtQlF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MDMyODkzCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM1LjAKMjgvTXdRdEswVjcrR1h2YWw1VDY5d3Q0VE82L1FjOU41b3NaVkVEVndYY1hlYzJ5MGlYMkFDRCs0YmhxVXpGcWxGaGtDdEp0OHhCTlJ2dC8wVzNoQ3c9PQo=",
-      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.35.0/MehburMC-Launcher_0.35.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYU51ZmcvcUdxVmltQWl4RVRCc1RUU2h6SVMyQmZIOXlBcmI1KzBSdC9LSHlDdFp3Tytra1NWOU5xU0plS1NhT1NNY25oV2V6UHh5N1UxdW1BY3ZOVnc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIyODcxCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM2LjAKNitqajN5bk9SOWxKWWhHbDNvK3cxTzE3dkZOSkNxMVlXeURITGJKeG9qc0FvcUQzamdZWHRQTFR6RG9yNXozQUZxY0JSMGJlK1NnSEJoZUppelJVQ2c9PQo=",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.0/MehburMC-Launcher_0.36.0_x64-setup.exe"
+    },
+    "linux-x86_64-deb": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUxRQ0pRVkFCWFFrVU1LOFZ2ZCtUcFpZeDdRcGxmN1hVYmI0dHZTZW5FUG5ESlp5OGw0OXpaclpjZk5iR2lDNGpvRTlPeHVBakd2K0FoMCswRVJUbVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTcwCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4wX2FtZDY0LmRlYgl2ZXJzaW9uOjAuMzYuMApEUkhCdm4yUHZiVnExbFB3UklKalJySVNMZFJyNEJXUFQ1dHM0czM4V3BCdTF2OEEwaUFEbnFlU24xQTEvRWdlbmUzMzF3dENLRXRoNiszTlU3R3RCUT09Cg==",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.0-linux/MehburMC-Launcher_0.36.0_amd64.deb"
     }
   }
 }
