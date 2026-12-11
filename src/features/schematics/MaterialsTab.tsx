@@ -33,9 +33,8 @@ export function MaterialsTab({ details }: { details: SchematicDetails | null }) 
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted">
         {t("schematics.materials.total", {
-          count: total,
+          blocks: total.toLocaleString(i18n.language),
           kinds: blocks.length,
-          formatParams: { count: { lng: i18n.language } },
         })}
       </p>
       <ul>

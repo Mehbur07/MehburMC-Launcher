@@ -1711,7 +1711,7 @@
       "info": "Info"
     },
     "materials": {
-      "total": "{{count}} blocks · {{kinds}} kinds",
+      "total": "{{blocks}} blocks · {{kinds}} kinds",
       "liquids": "Liquids",
       "none": "This schematic has no blocks."
     },

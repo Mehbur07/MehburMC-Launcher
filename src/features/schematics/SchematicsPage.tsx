@@ -160,7 +160,7 @@ export function SchematicsPage() {
                   {t("schematics.openFolder")}
                 </Button>
               </div>
-              <div className="min-h-0 overflow-y-auto">
+              <div className="min-h-0 flex-[2] basis-0 overflow-y-auto pr-1">
                 {tab === "materials" ? (
                   !selBroken && <MaterialsTab details={details} />
                 ) : (

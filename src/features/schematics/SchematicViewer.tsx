@@ -159,7 +159,7 @@ export function SchematicViewer({ instanceId, path }: { instanceId: string; path
   }, [instanceId, path]);
 
   return (
-    <div className="relative min-h-[260px] flex-1 overflow-hidden rounded-lg border border-line bg-[radial-gradient(circle_at_50%_40%,rgb(var(--mc-accent-rgb)/0.08),transparent_70%)]">
+    <div className="relative min-h-[260px] flex-[3] basis-0 overflow-hidden rounded-lg border border-line bg-[radial-gradient(circle_at_50%_40%,rgb(var(--mc-accent-rgb)/0.08),transparent_70%)]">
       <div ref={host} className="absolute inset-0" />
       {status === "loading" && (
         <div className="absolute inset-0 grid place-items-center text-sm text-muted">

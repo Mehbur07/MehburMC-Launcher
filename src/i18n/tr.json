@@ -1711,7 +1711,7 @@
       "info": "Bilgiler"
     },
     "materials": {
-      "total": "{{count}} blok · {{kinds}} çeşit",
+      "total": "{{blocks}} blok · {{kinds}} çeşit",
       "liquids": "Sıvılar",
       "none": "Bu şematikte blok yok."
     },

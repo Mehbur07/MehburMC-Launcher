@@ -117,6 +117,18 @@ describe("SchematicsPage", () => {
     expect(ipcMock.schematicDetails).toHaveBeenCalledWith("a", "ev.litematic", "en");
   });
 
+  it("total uses thousands separators", async () => {
+    ipcMock.listSchematics.mockResolvedValue([profile()]);
+    ipcMock.schematicDetails.mockResolvedValue({
+      ...details(entry()),
+      materials: [
+        { id: "minecraft:oak_planks", name: "Oak Planks", count: 1134, liquid: false, icon: null },
+      ],
+    });
+    render(<SchematicsPage />);
+    expect(await screen.findByText("1,134 blocks · 1 kinds")).toBeInTheDocument();
+  });
+
   it("info tab shows author and dates", async () => {
     ipcMock.listSchematics.mockResolvedValue([profile()]);
     render(<SchematicsPage />);
@@ -136,6 +148,9 @@ describe("SchematicsPage", () => {
             name: "bozuk",
             error: "schematic.invalid",
             modifiedMs: 9,
+            size: [0, 0, 0],
+            totalBlocks: 0,
+            regionCount: 0,
           }),
           entry({ modifiedMs: 1 }),
         ],
@@ -144,6 +159,9 @@ describe("SchematicsPage", () => {
     render(<SchematicsPage />);
     expect(await screen.findByText(/could not be read/i)).toBeInTheDocument();
     expect(ipcMock.schematicDetails).not.toHaveBeenCalledWith("a", "bozuk.litematic", "en");
+    fireEvent.click(screen.getByRole("tab", { name: "Info" }));
+    expect(screen.queryByText("0 × 0 × 0")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Materials" }));
     fireEvent.click(screen.getByRole("button", { name: /House/ }));
     expect(await screen.findByText("Oak Planks")).toBeInTheDocument();
   });
