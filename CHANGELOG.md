@@ -3,13 +3,16 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler
 [SemVer](https://semver.org/lang/tr/) izler.
 
-## [Unreleased]
+## [0.36.0] — 2026-12-11
 
 ### Eklendi
 - **Şematikler:** Litematica kurulu bir profilin varsa kenar çubuğunda yeni **Şematikler** sayfası
   çıkar. Oyunda kaydettiğin yapıları döndürülebilen 3D önizlemede oyundaki dokularıyla görebilir,
   kurmak için hangi bloktan kaç tane gerektiğini (malzeme listesi) okuyabilirsin. **Nasıl
   kullanılır?** düğmesi Litematica'yla yapı kaydetmeyi ve yüklemeyi 3 adımda anlatır.
+
+### Güvenlik
+- İnternetten gelen verileri okuyan kütüphaneler güvenlik açıkları kapatılmış sürümlere güncellendi.
 
 ## [0.35.0] — 2026-11-18
 
