@@ -42,6 +42,8 @@ pub struct Litematic {
 
 /// Desteklenen en eski Litematica biçimi (blok adlarıyla palet).
 const MIN_VERSION: i32 = 4;
+/// Bir bölgenin bir eksendeki en büyük boyu.
+const MAX_AXIS: u32 = 1 << 20;
 
 /// Yalnız üst bilgi (bölgeler doğrulanmaz, hücreler açılmaz).
 pub fn parse_meta(bytes: &[u8]) -> std::result::Result<LitematicMeta, String> {
@@ -189,7 +191,14 @@ fn region(name: &str, tag: &Tag, total: &mut u64) -> std::result::Result<Region,
     let size = raw.map(|n| n.unsigned_abs());
     // Eksi boyut: bölge Position'dan geriye doğru uzanır.
     let min = [0, 1, 2].map(|i| pos[i] + if raw[i] < 0 { raw[i] + 1 } else { 0 });
-    let volume = size.iter().map(|&n| u64::from(n)).product::<u64>();
+    // Taşma olmasın: her eksen ayrı sınırlı, çarpım denetimli.
+    if size.iter().any(|&n| n > MAX_AXIS) {
+        return Err("schematic is too large".into());
+    }
+    let volume = size
+        .iter()
+        .try_fold(1u64, |a, &n| a.checked_mul(u64::from(n)))
+        .ok_or("schematic is too large")?;
     *total = total.saturating_add(volume);
     if *total > MAX_CELLS {
         return Err("schematic is too large".into());
@@ -208,7 +217,11 @@ fn region(name: &str, tag: &Tag, total: &mut u64) -> std::result::Result<Region,
         return Err("region block data missing".into());
     };
     let bits = u64::from((usize::BITS - (palette.len().max(2) - 1).leading_zeros()).max(2));
-    if (longs.len() as u64) < (volume * bits).div_ceil(64) {
+    let needed = volume
+        .checked_mul(bits)
+        .ok_or("schematic is too large")?
+        .div_ceil(64);
+    if (longs.len() as u64) < needed {
         return Err("region block data is too short".into());
     }
     let mask = (1u64 << bits) - 1;
@@ -313,6 +326,8 @@ pub(crate) mod tests {
             ("TotalVolume".into(), Tag::Int(2)),
             ("RegionCount".into(), Tag::Int(regions.len() as i32)),
         ];
+        // Ek alanlar aynı adlı varsayılanların yerine geçer.
+        meta.retain(|(k, _)| !extra_meta.iter().any(|(e, _)| e == k));
         meta.extend(extra_meta);
         let regs = regions
             .iter()
@@ -469,6 +484,22 @@ pub(crate) mod tests {
         let bytes = test_litematic(
             "x",
             &[("r", [0, 0, 0], [5000, 5000, 5000], &["minecraft:air"], &[0])],
+        );
+        assert!(parse(&bytes).is_err());
+    }
+
+    #[test]
+    fn rejects_overflowing_size() {
+        // 2^31-1 üç kez çarpılınca u64 taşar; sınır kontrolü atlanmamalı.
+        let big = i32::MAX;
+        let bytes = test_litematic(
+            "x",
+            &[("r", [0, 0, 0], [big, big, big], &["minecraft:air"], &[0])],
+        );
+        assert!(parse(&bytes).is_err());
+        let bytes = test_litematic(
+            "x",
+            &[("r", [0, 0, 0], [i32::MIN, 2, 2], &["minecraft:air"], &[0])],
         );
         assert!(parse(&bytes).is_err());
     }

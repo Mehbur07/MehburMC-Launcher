@@ -5,8 +5,8 @@ pub mod litematic;
 
 /// Okunacak en büyük `.litematic` dosyası.
 pub const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
-/// gzip açıldıktan sonraki en büyük NBT boyutu.
-pub const MAX_NBT_BYTES: u64 = 512 * 1024 * 1024;
+/// gzip açıldıktan sonraki en büyük NBT boyutu (64 M hücre × 8 bit + pay).
+pub const MAX_NBT_BYTES: u64 = 160 * 1024 * 1024;
 /// Bütün bölgelerin toplam hücre sınırı.
 pub const MAX_CELLS: u64 = 64 * 1024 * 1024;
 

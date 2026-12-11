@@ -14,7 +14,7 @@
 
 - Yalnız `.litematic`; dosyalara asla yazılmaz (salt okunur).
 - Mojang dosyaları launcher'la dağıtılmaz; her şey kullanıcının `versions/<mc>/<mc>.jar` ve mod jar'larından okunur.
-- Sınırlar: dosya ≤ 64 MB, açılmış NBT ≤ 512 MB, toplam bölge hacmi ≤ 64 M hücre, mesh ≤ 3 M üçgen (aşılırsa yalnız dış kabuk + `simplified = true`), atlas ≤ 4096×4096.
+- Sınırlar: dosya ≤ 64 MB, açılmış NBT ≤ 160 MB (+ NBT okuyucuda en çok 1 M etiket), toplam bölge hacmi ≤ 64 M hücre, mesh ≤ 3 M üçgen (aşılırsa yalnız dış kabuk + `simplified = true`), atlas ≤ 4096×4096.
 - Ayrıştırıcıda `panic` yok (sürüm profili `panic = "abort"`); bütün uzunluklar denetlenir.
 - Ağır işler `spawn_blocking` (`commands::blocking`) içinde.
 - Tauri komutları dosya yolu değil `(instanceId, relPath)` alır; yol profilin `schematics/` klasörünün içinde kalmalı.

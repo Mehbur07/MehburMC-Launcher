@@ -96,7 +96,7 @@ malzeme listesi vermeli.
 
 - Dosya gzip'li NBT. Var olan NBT okuyucu (`servers/nbt.rs`) kullanılır
   (gerekirse ortak bir yere taşınır), gzip açma `flate2` ile.
-- Sınırlar: dosya ≤ 64 MB, açılmış NBT ≤ 512 MB; bölge hacmi toplamı ≤ 64 M hücre
+- Sınırlar: dosya ≤ 64 MB, açılmış NBT ≤ 160 MB (+ NBT okuyucuda en çok 1 M etiket); bölge hacmi toplamı ≤ 64 M hücre
   — aşılırsa anlaşılır bir hata (Türkçe/İngilizce) gösterilir.
   *(Sayılar benim kararım; gerçek dosyalarla denenip ayarlanabilir.)*
 - `Metadata`: `Name`, `Author`, `Description`, `TimeCreated`, `TimeModified`
