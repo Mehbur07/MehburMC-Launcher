@@ -34,7 +34,7 @@ pub struct DefaultSkin {
 }
 
 /// Client jars under `versions/`, newest file first.
-fn client_jars(paths: &Paths) -> Vec<(String, PathBuf)> {
+pub(crate) fn client_jars(paths: &Paths) -> Vec<(String, PathBuf)> {
     let Ok(dirs) = std::fs::read_dir(paths.versions()) else {
         return Vec::new();
     };

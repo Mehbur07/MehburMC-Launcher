@@ -12,6 +12,7 @@ export type View =
   | "instance"
   | "browse"
   | "modToggle"
+  | "schematics"
   | "accounts"
   | "skins"
   | "friends"

@@ -1,4 +1,5 @@
 import {
+  Box,
   Boxes,
   Compass,
   Download,
@@ -21,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useApp, type View } from "../stores/app";
 import { LOCAL_LOCKED, useAuth } from "../stores/auth";
 import { totalUnread, useFriends } from "../stores/friends";
+import { useSchematics } from "../stores/schematics";
 import { useSupport } from "../stores/support";
 import { isActive, useTasks } from "../stores/tasks";
 
@@ -29,6 +31,7 @@ const ITEMS: { view: View; icon: LucideIcon }[] = [
   { view: "instances", icon: Boxes },
   { view: "browse", icon: Compass },
   { view: "modToggle", icon: ToggleRight },
+  { view: "schematics", icon: Box },
   { view: "accounts", icon: UserRound },
   { view: "skins", icon: Shirt },
   { view: "friends", icon: Users },
@@ -49,6 +52,7 @@ export function Sidebar() {
   const isAdmin = useAuth((s) => (s.status?.rank ?? 0) > 0);
   const support = useSupport((s) => s.unread);
   const local = useAuth((s) => s.status?.localAccount ?? false);
+  const schematics = useSchematics((s) => s.available);
   const playing = useTasks((s) =>
     Object.values(s.tasks).some((t) => isActive(t) && t.status === "playing"),
   );
@@ -113,9 +117,9 @@ export function Sidebar() {
   return (
     <nav className="relative z-10 flex w-56 shrink-0 flex-col border-r border-line bg-surface-1/80 p-3 backdrop-blur">
       <ul className="flex flex-col gap-1">
-        {ITEMS.filter(({ view: v }) => !local || !LOCAL_LOCKED.has(v)).map(({ view: v, icon }) =>
-          item(v, icon),
-        )}
+        {ITEMS.filter(({ view: v }) => !local || !LOCAL_LOCKED.has(v))
+          .filter(({ view: v }) => v !== "schematics" || schematics)
+          .map(({ view: v, icon }) => item(v, icon))}
       </ul>
       <ul className="mt-auto flex flex-col gap-1 border-t border-line pt-3">
         {isAdmin && item("admin", ShieldAlert)}

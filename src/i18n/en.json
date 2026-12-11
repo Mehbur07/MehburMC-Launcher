@@ -14,6 +14,7 @@
     "instances": "Instances",
     "browse": "Mod Browser",
     "modToggle": "Mod Toggle",
+    "schematics": "Schematics",
     "accounts": "Accounts",
     "skins": "Skin & Cape",
     "friends": "Friends",
@@ -265,6 +266,10 @@
       "unreachable": "Could not reach the server.",
       "timeout": "The server did not answer in time.",
       "badResponse": "No Minecraft server answers at this address (or it is a very old version)."
+    },
+    "schematic": {
+      "invalid": "Could not read the schematic ({{path}}): {{reason}}",
+      "tooLarge": "The schematic is too large to preview ({{path}})."
     },
     "textures": {
       "authorInvalid": "This account name does not belong to this installation; rename the account to share.",
@@ -1689,5 +1694,56 @@
     "delete": "Delete group {{name}}",
     "deleteTitle": "Delete the group \"{{name}}\"?",
     "deleteMessage": "Only the group is deleted; the mods and whether they are on stay as they are."
+  },
+  "schematics": {
+    "title": "Schematics",
+    "subtitle": "Builds you saved with Litematica. Spin them around and see the materials you need.",
+    "list": "Schematics",
+    "allProfiles": "All profiles",
+    "howTo": "How it works",
+    "openFolder": "Open folder",
+    "empty": "No schematics yet",
+    "emptyHint": "Save a build with Litematica in the game and it shows up here.",
+    "unreadable": "This schematic could not be read. The file may be broken, or the game may still be writing it.",
+    "size": "{{x}}×{{y}}×{{z}}",
+    "tabs": {
+      "materials": "Materials",
+      "info": "Info"
+    },
+    "materials": {
+      "total": "{{blocks}} blocks · {{kinds}} kinds",
+      "liquids": "Liquids",
+      "none": "This schematic has no blocks."
+    },
+    "info": {
+      "author": "Author",
+      "description": "Description",
+      "size": "Size",
+      "sizeValue": "{{x}} × {{y}} × {{z}}",
+      "blocks": "Total blocks",
+      "regions": "Regions",
+      "created": "Created",
+      "modified": "Modified",
+      "file": "File",
+      "profile": "Profile"
+    },
+    "viewer": {
+      "loading": "Preparing the 3D preview…",
+      "reset": "Reset view",
+      "hint": "Drag: rotate · Wheel: zoom · Right drag: pan",
+      "simplified": "This build is very large: only its outside is shown.",
+      "noGame": "Start this profile once to see the preview (the game's textures are needed).",
+      "tooLarge": "This build is too large for the 3D preview. The material list is still below.",
+      "failed": "The 3D preview could not be opened."
+    },
+    "steps": {
+      "intro": "Litematica is a mod that saves a build in the game and helps you rebuild it in another world.",
+      "selectTitle": "1. Select the area",
+      "select": "Holding a stick (Litematica's tool), left-click one corner of the build and right-click the opposite corner. The selection shows as a colored box.",
+      "saveTitle": "2. Save",
+      "save": "Press M to open the Litematica menu → Area Editor → Save Schematic and give it a name. The file goes to the profile's schematics folder and appears here.",
+      "loadTitle": "3. Load it in another world",
+      "load": "M → Load Schematics → pick it → Load. A see-through ghost of the build appears; the Material List tells you how many of each block you need."
+    }
   }
 }

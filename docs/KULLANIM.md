@@ -125,6 +125,18 @@ profili seç, **Aktar**'a bas; profilin bütün modları oraya gider. Kapalı mo
 - Hedefte zaten olan modlara dokunulmaz, eski sürümdeyse güncellenmez, hiçbir şey silinmez. Mod
   ayarları aktarılmaz.
 
+**Şematikler** (kenar çubuğunda **Şematikler**; yalnız bir profilde Litematica kuruluysa görünür):
+Litematica ile oyunda kaydettiğin yapılar (`schematics` klasöründeki `.litematic` dosyaları) burada
+listelenir, en son kaydedilen en üstte.
+- Bir şematiğe tıkla: sağda 3D önizleme açılır. Fareyle sürükleyerek döndür, tekerlekle yakınlaştır,
+  sağ tıkla sürükleyerek kaydır; sağ üstteki düğme görünümü sıfırlar.
+- **Malzemeler** sekmesi yapıyı kurmak için hangi bloktan kaç tane gerektiğini gösterir (su ve lav ayrı).
+  **Bilgiler** sekmesinde yazar, boyut, blok sayısı ve tarihler var.
+- Önizleme için oyunun dokuları gerekir: profili hiç başlatmadıysan önce bir kez başlat.
+- Çok büyük yapılarda bilgisayarı yormamak için yalnız dış yüzey çizilir.
+- **Nasıl kullanılır?** Litematica'yla alan seçmeyi, kaydetmeyi ve başka dünyada yüklemeyi anlatır.
+- Sayfa dosyalarına dokunmaz; silmek ya da taşımak için **Klasörü aç**'ı kullan.
+
 **Modpack'ler**:
 - Mod Tarayıcı'da tür olarak **Modpack** seçip kur, ya da
 - **Profiller → Modpack içe aktar** ile `.mrpack` veya CurseForge `.zip` dosyası seç.

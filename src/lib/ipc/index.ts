@@ -38,6 +38,8 @@ import type { FriendsStatus } from "./bindings/FriendsStatus";
 import type { FavoriteServer } from "./bindings/FavoriteServer";
 import type { GameServer } from "./bindings/GameServer";
 import type { ServerStatus } from "./bindings/ServerStatus";
+import type { SchematicDetails } from "./bindings/SchematicDetails";
+import type { SchematicProfile } from "./bindings/SchematicProfile";
 import type { ReportReason } from "./bindings/ReportReason";
 import type { SharedTexture } from "./bindings/SharedTexture";
 import type { Visibility } from "./bindings/Visibility";
@@ -139,6 +141,16 @@ export const ipc = {
   modGroups: (id: string) => invoke<ModGroup[]>("mod_groups", { id }),
   saveModGroups: (id: string, groups: ModGroup[]) =>
     invoke<ModGroup[]>("save_mod_groups", { id, groups }),
+  // Şematikler (K113)
+  listSchematics: () => invoke<SchematicProfile[]>("list_schematics"),
+  schematicsAvailable: () => invoke<boolean>("schematics_available"),
+  schematicDetails: (instanceId: string, path: string, lang: string) =>
+    invoke<SchematicDetails>("schematic_details", { instanceId, path, lang }),
+  /** 3D paket (ham bayt); oyun jar'ı yoksa boş. */
+  schematicMesh: (instanceId: string, path: string) =>
+    invoke<ArrayBuffer>("schematic_mesh", { instanceId, path }),
+  openSchematicsFolder: (instanceId: string) =>
+    invoke<void>("open_schematics_folder", { instanceId }),
   toggleInstanceFile: (id: string, folder: Folder, name: string) =>
     invoke<FileEntry>("toggle_instance_file", { id, folder, name }),
   deleteInstanceFile: (id: string, folder: Folder, name: string) =>
