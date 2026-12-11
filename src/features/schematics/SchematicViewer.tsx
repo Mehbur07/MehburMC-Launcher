@@ -6,29 +6,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { IconButton } from "../../components/ui";
 import { ipc, toErrorPayload } from "../../lib/ipc";
+import { atlasTexture } from "./atlasTexture";
 import { decodeMeshPacket, type MeshPacket } from "./meshPacket";
 
 type Status = "loading" | "ready" | "noGame" | "tooLarge" | "failed";
-
-/** Atlas PNG'sini three.js dokusuna çevirir (piksel görünümü, Y çevrilmez). */
-async function atlasTexture(png: Uint8Array<ArrayBuffer>): Promise<THREE.Texture> {
-  const url = URL.createObjectURL(new Blob([png], { type: "image/png" }));
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const tex = new THREE.Texture(img);
-    tex.flipY = false;
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.generateMipmaps = false;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 function layerMesh(layer: MeshPacket["layers"][number], index: number, map: THREE.Texture) {
   const geo = new THREE.BufferGeometry();
