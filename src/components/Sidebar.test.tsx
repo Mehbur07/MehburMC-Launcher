@@ -6,6 +6,7 @@ import { applyLanguage } from "../i18n";
 import { useApp } from "../stores/app";
 import { useAuth } from "../stores/auth";
 import { useFriends } from "../stores/friends";
+import { useSchematics } from "../stores/schematics";
 import { useTasks } from "../stores/tasks";
 import { task } from "../test/fixtures";
 import { Sidebar } from "./Sidebar";
@@ -16,6 +17,17 @@ describe("Sidebar", () => {
     useApp.setState({ view: "home" });
     useTasks.setState({ tasks: {} });
     useAuth.setState({ status: null });
+    useSchematics.setState({ available: false });
+  });
+
+  it("shows Schematics only when a profile has Litematica", () => {
+    const { unmount } = render(<Sidebar />);
+    expect(screen.queryByRole("button", { name: /Schematics/ })).toBeNull();
+    unmount();
+    useSchematics.setState({ available: true });
+    render(<Sidebar />);
+    fireEvent.click(screen.getByRole("button", { name: /Schematics/ }));
+    expect(useApp.getState().view).toBe("schematics");
   });
 
   it("hides what an offline account cannot use", () => {

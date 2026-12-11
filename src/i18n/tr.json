@@ -14,6 +14,7 @@
     "instances": "Profiller",
     "browse": "Mod Tarayıcı",
     "modToggle": "Mod Toggle",
+    "schematics": "Şematikler",
     "accounts": "Hesaplar",
     "skins": "Skin & Cape",
     "friends": "Arkadaşlar",
@@ -1693,5 +1694,55 @@
     "delete": "{{name}} grubunu sil",
     "deleteTitle": "\"{{name}}\" grubu silinsin mi?",
     "deleteMessage": "Yalnızca grup silinir; modlar ve açık/kapalı durumları değişmez."
+  },
+  "schematics": {
+    "title": "Şematikler",
+    "subtitle": "Litematica ile kaydettiğin yapılar. Döndürerek bak, kurmak için gereken malzemeleri gör.",
+    "list": "Şematikler",
+    "allProfiles": "Tüm profiller",
+    "howTo": "Nasıl kullanılır?",
+    "openFolder": "Klasörü aç",
+    "empty": "Henüz şematik yok",
+    "emptyHint": "Oyunda Litematica ile bir yapı kaydettiğinde burada görünür.",
+    "unreadable": "Bu şematik okunamadı. Dosya bozuk olabilir ya da oyun onu hâlâ yazıyor olabilir.",
+    "size": "{{x}}×{{y}}×{{z}}",
+    "tabs": {
+      "materials": "Malzemeler",
+      "info": "Bilgiler"
+    },
+    "materials": {
+      "total": "{{count}} blok · {{kinds}} çeşit",
+      "liquids": "Sıvılar",
+      "none": "Bu şematikte blok yok."
+    },
+    "info": {
+      "author": "Yazar",
+      "description": "Açıklama",
+      "size": "Boyut",
+      "sizeValue": "{{x}} × {{y}} × {{z}}",
+      "blocks": "Toplam blok",
+      "regions": "Bölge sayısı",
+      "created": "Oluşturuldu",
+      "modified": "Değiştirildi",
+      "file": "Dosya",
+      "profile": "Profil"
+    },
+    "viewer": {
+      "loading": "3D önizleme hazırlanıyor…",
+      "reset": "Görünümü sıfırla",
+      "hint": "Sürükle: döndür · Tekerlek: yakınlaştır · Sağ tık: kaydır",
+      "simplified": "Bu yapı çok büyük: yalnız dış yüzeyi gösteriliyor.",
+      "noGame": "Önizleme için bu profili bir kez başlat (oyunun dokuları gerekli).",
+      "failed": "3D önizleme açılamadı."
+    },
+    "steps": {
+      "intro": "Litematica, oyunda bir yapıyı kaydedip başka bir dünyada yeniden kurmana yardım eden bir moddur.",
+      "selectTitle": "1. Alanı seç",
+      "select": "Elinde tahta çubuk varken (Litematica'nın aracı) yapının bir köşesine sol tıkla, karşı köşesine sağ tıkla. Seçilen alan renkli bir kutuyla görünür.",
+      "saveTitle": "2. Kaydet",
+      "save": "M tuşuyla Litematica menüsünü aç → Area Editor (Alan Düzenleyici) → Save Schematic (Şematiği kaydet), bir ad ver. Dosya profilin schematics klasörüne gider ve burada görünür.",
+      "loadTitle": "3. Başka dünyada yükle",
+      "load": "M → Load Schematics (Şematik yükle) → listeden seç → Load. Yapının yarı saydam bir hayaleti belirir; Material List ile hangi bloklardan kaç tane gerektiğini görüp bloğu bloğuna kurarsın."
+    }
   }
 }

@@ -14,13 +14,16 @@ import { HomePage } from "../features/home/HomePage";
 import { applyLanguage } from "../i18n";
 import { applyAccent } from "../lib/accentColor";
 import { ipc, subscribeDeepLink } from "../lib/ipc";
+import type { TaskInfo } from "../lib/ipc/bindings/TaskInfo";
 import { useAccounts } from "../stores/accounts";
 import { canUse, isMember, LOCAL_LOCKED, useAuth } from "../stores/auth";
 import { AuthScreen, BanScreen } from "../features/auth/AuthScreen";
 import { useApp, type View } from "../stores/app";
 import { useInstances } from "../stores/instances";
 import { useFriends } from "../stores/friends";
+import { useSchematics } from "../stores/schematics";
 import { useSupport } from "../stores/support";
+import { isActive, useTasks } from "../stores/tasks";
 import { useSkins } from "../stores/skins";
 import { useUpdate } from "../stores/update";
 import { CallLayer } from "../features/calls/CallLayer";
@@ -45,6 +48,10 @@ const CreateWizard = named(() => import("../features/instances/CreateWizard"), "
 const SkinsPage = lazy(() => import("../features/skins/SkinsPage"));
 const FriendsPage = named(() => import("../features/friends/FriendsPage"), "FriendsPage");
 const ModTogglePage = named(() => import("../features/modtoggle/ModTogglePage"), "ModTogglePage");
+const SchematicsPage = named(
+  () => import("../features/schematics/SchematicsPage"),
+  "SchematicsPage",
+);
 const ServersPage = named(() => import("../features/servers/ServersPage"), "ServersPage");
 const WhatsNewPage = named(() => import("../features/whatsnew/WhatsNewPage"), "WhatsNewPage");
 const AdminPage = named(() => import("../features/admin/AdminPage"), "AdminPage");
@@ -90,6 +97,8 @@ function Page({ view }: { view: View }) {
       return <FriendsPage />;
     case "modToggle":
       return <ModTogglePage />;
+    case "schematics":
+      return <SchematicsPage />;
     case "servers":
       return <ServersPage />;
     case "whatsNew":
@@ -186,6 +195,25 @@ export function App() {
     const id = window.setInterval(() => void refreshFriends(), 20_000);
     return () => window.clearInterval(id);
   }, [status, member, friendsStatus, refreshFriends]);
+
+  // Şematikler menü öğesi (K113): açılışta, pencereye dönünce ve bir görev
+  // (mod kurma/silme) bitince Litematica'lı profil var mı diye bakılır.
+  const refreshSchematics = useSchematics((s) => s.refreshAvailable);
+  useEffect(() => {
+    if (status !== "ready") return;
+    void refreshSchematics();
+    const onFocus = () => void refreshSchematics();
+    window.addEventListener("focus", onFocus);
+    const finished = (tasks: Record<string, TaskInfo>) =>
+      Object.values(tasks).filter((t) => !isActive(t)).length;
+    const unsubscribe = useTasks.subscribe((s, prev) => {
+      if (finished(s.tasks) > finished(prev.tasks)) void refreshSchematics();
+    });
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      unsubscribe();
+    };
+  }, [status, refreshSchematics]);
 
   // Admine mesaj rozetleri (K101): cevaplar ve bekleyen konular dakikada bir.
   const refreshSupport = useSupport((s) => s.refreshUnread);
