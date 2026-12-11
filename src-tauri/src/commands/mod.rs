@@ -15,6 +15,7 @@ pub mod instances;
 pub mod library;
 pub mod loaders;
 pub mod play;
+pub mod schematics;
 pub mod servers;
 pub mod skins;
 pub mod support;

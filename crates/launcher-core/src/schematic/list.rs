@@ -170,7 +170,7 @@ fn files(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-fn entry(instance_id: &str, root: &Path, path: &Path) -> SchematicEntry {
+pub(crate) fn entry(instance_id: &str, root: &Path, path: &Path) -> SchematicEntry {
     let rel = path
         .strip_prefix(root)
         .unwrap_or(path)

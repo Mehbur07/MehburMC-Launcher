@@ -9,6 +9,18 @@ pub mod mesh;
 pub mod model;
 pub mod resources;
 
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+use serde::Serialize;
+use ts_rs::TS;
+
+use crate::auth::avatar;
+use crate::error::Result;
+use crate::instance::InstanceStore;
+pub use list::{SchematicEntry, SchematicProfile};
+use resources::Resources;
+
 /// Okunacak en büyük `.litematic` dosyası.
 pub const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 /// gzip açıldıktan sonraki en büyük NBT boyutu (64 M hücre × 8 bit + pay).
@@ -35,5 +47,235 @@ impl BlockState {
     /// Ad alanı olmadan blok adı (`minecraft:stone` → `stone`).
     pub fn path(&self) -> &str {
         self.name.split_once(':').map_or(&self.name, |(_, p)| p)
+    }
+}
+
+/// Malzeme listesinde bir satır (arayüz için).
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MaterialEntry {
+    pub id: String,
+    pub name: String,
+    #[ts(type = "number")]
+    pub count: u64,
+    pub liquid: bool,
+    /// 16×16 simge (`data:image/png;base64,…`), doku bulunduysa.
+    pub icon: Option<String>,
+}
+
+/// Seçilen şematiğin bilgileri + malzemeleri.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SchematicDetails {
+    pub entry: SchematicEntry,
+    pub materials: Vec<MaterialEntry>,
+    /// Oyun dosyası (client jar) bulundu mu; yoksa 3D önizleme yapılamaz.
+    pub has_textures: bool,
+}
+
+/// Profilin oyun jar'ı + açık mod jar'ları (dokular ve modeller için).
+fn resources_for(store: &InstanceStore, instance_id: &str) -> Result<Option<Resources>> {
+    let inst = store.get(instance_id)?;
+    let Some(client) = resources::client_jar_for(store.paths(), &inst.mc_version) else {
+        return Ok(None);
+    };
+    let mut jars = vec![client];
+    if let Ok(rd) = std::fs::read_dir(store.dir(instance_id)?.join("mods")) {
+        let mut mods: Vec<PathBuf> = rd
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| {
+                p.extension()
+                    .is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case("jar"))
+            })
+            .collect();
+        mods.sort();
+        jars.extend(mods);
+    }
+    // Bozuk bir mod jar'ı önizlemeyi engellemesin: açılamayanlar atlanır.
+    let usable: Vec<PathBuf> = jars
+        .into_iter()
+        .filter(|j| Resources::open(std::slice::from_ref(j)).is_ok())
+        .collect();
+    Ok(Resources::open(&usable).ok())
+}
+
+/// Bir bloğun simgesi: üst yüzün dokusu, yoksa ilk yüzün dokusu.
+fn icon(models: &mut model::BlockModels, res: &Resources, id: &str) -> Option<String> {
+    let state = BlockState {
+        name: id.to_owned(),
+        props: Vec::new(),
+    };
+    let baked = models.bake(&state);
+    let quad = baked
+        .quads
+        .iter()
+        .find(|q| q.shade_dir == model::Dir::Up)
+        .or_else(|| baked.quads.first())?;
+    if quad.texture == model::MISSING {
+        return None;
+    }
+    let tex = res.texture(&quad.texture)?;
+    let small = image::imageops::resize(&tex, 16, 16, image::imageops::FilterType::Nearest);
+    let mut png = Vec::new();
+    small
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .ok()?;
+    Some(avatar::data_uri(&png))
+}
+
+/// Şematiğin bilgileri ve malzeme listesi; `lang` arayüz dili (`tr`/`en`).
+pub fn details(
+    store: &InstanceStore,
+    instance_id: &str,
+    rel: &str,
+    lang: &str,
+) -> Result<SchematicDetails> {
+    let path = list::resolve(store, instance_id, rel)?;
+    let lit = litematic::read_file(&path)?;
+    let root = store.dir(instance_id)?.join(list::DIR);
+    let entry = list::entry(instance_id, &root, &path);
+    let res = resources_for(store, instance_id)?;
+    let mc = store.get(instance_id)?.mc_version;
+    let mut langs: Vec<HashMap<String, String>> = Vec::new();
+    if lang.starts_with("tr") {
+        langs.extend(resources::asset_lang(store.paths(), &mc, "tr_tr"));
+        if let Some(r) = &res {
+            langs.push(r.lang("tr_tr"));
+        }
+    }
+    if let Some(r) = &res {
+        langs.push(r.lang("en_us"));
+    }
+    let lang_refs: Vec<&HashMap<String, String>> = langs.iter().collect();
+    let mut models = res.as_ref().map(model::BlockModels::new);
+    let materials = materials::count(&lit)
+        .into_iter()
+        .map(|m| MaterialEntry {
+            name: resources::display_name(&m.id, &lang_refs),
+            icon: match (&mut models, &res) {
+                (Some(models), Some(r)) => icon(models, r, &m.id),
+                _ => None,
+            },
+            id: m.id,
+            count: m.count,
+            liquid: m.liquid,
+        })
+        .collect();
+    Ok(SchematicDetails {
+        entry,
+        materials,
+        has_textures: res.is_some(),
+    })
+}
+
+/// 3D önizleme paketi; oyun jar'ı hiç yoksa `None`.
+pub fn mesh(store: &InstanceStore, instance_id: &str, rel: &str) -> Result<Option<Vec<u8>>> {
+    let path = list::resolve(store, instance_id, rel)?;
+    let lit = litematic::read_file(&path)?;
+    let Some(res) = resources_for(store, instance_id)? else {
+        return Ok(None);
+    };
+    let packet = mesh::build(&lit, &res, mesh::MAX_TRIANGLES);
+    Ok(Some(mesh::encode(&packet)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::instance::tests::{new, store};
+    use crate::schematic::litematic::tests::test_litematic;
+    use crate::schematic::resources::tests::{jar, png};
+
+    fn setup(with_jar: bool) -> (tempfile::TempDir, InstanceStore, String) {
+        let (t, s) = store();
+        let a = s.create(new("Şema")).unwrap();
+        let dir = s.dir(&a.id).unwrap().join(list::DIR);
+        std::fs::create_dir_all(&dir).unwrap();
+        let bytes = test_litematic(
+            "Ev",
+            &[(
+                "r",
+                [0, 0, 0],
+                [3, 1, 1],
+                &["minecraft:oak_planks", "minecraft:water"],
+                &[0, 0, 1],
+            )],
+        );
+        std::fs::write(dir.join("ev.litematic"), bytes).unwrap();
+        if with_jar {
+            let cube = br##"{"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"up":{"texture":"#all","cullface":"up"}}}]}"##;
+            jar(
+                &s.paths().versions().join("26.3").join("26.3.jar"),
+                &[
+                    (
+                        "assets/minecraft/lang/en_us.json",
+                        br#"{"block.minecraft.oak_planks":"Oak Planks!"}"#,
+                    ),
+                    (
+                        "assets/minecraft/blockstates/oak_planks.json",
+                        br#"{"variants":{"":{"model":"block/oak_planks"}}}"#,
+                    ),
+                    ("assets/minecraft/models/block/cube_all.json", cube),
+                    (
+                        "assets/minecraft/models/block/oak_planks.json",
+                        br#"{"parent":"block/cube_all","textures":{"all":"block/oak_planks"}}"#,
+                    ),
+                    (
+                        "assets/minecraft/textures/block/oak_planks.png",
+                        &png(16, 16, [150, 100, 50, 255]),
+                    ),
+                ],
+            );
+        }
+        (t, s, a.id)
+    }
+
+    #[test]
+    fn details_without_jar_uses_pretty_names() {
+        let (_t, s, id) = setup(false);
+        let d = details(&s, &id, "ev.litematic", "tr").unwrap();
+        assert!(!d.has_textures);
+        assert_eq!(d.entry.name, "Ev");
+        assert_eq!(d.materials[0].name, "Oak Planks");
+        assert_eq!(d.materials[0].count, 2);
+        assert!(d.materials[0].icon.is_none());
+        assert!(d.materials.iter().any(|m| m.liquid && m.name == "Water"));
+    }
+
+    #[test]
+    fn details_with_jar_uses_game_names_and_icons() {
+        let (_t, s, id) = setup(true);
+        let d = details(&s, &id, "ev.litematic", "en").unwrap();
+        assert!(d.has_textures);
+        assert_eq!(d.materials[0].name, "Oak Planks!");
+        assert!(
+            d.materials[0]
+                .icon
+                .as_deref()
+                .unwrap()
+                .starts_with("data:image/png;base64,")
+        );
+    }
+
+    #[test]
+    fn mesh_none_without_jar() {
+        let (_t, s, id) = setup(false);
+        assert!(mesh(&s, &id, "ev.litematic").unwrap().is_none());
+    }
+
+    #[test]
+    fn mesh_with_jar_is_a_packet() {
+        let (_t, s, id) = setup(true);
+        let bytes = mesh(&s, &id, "ev.litematic").unwrap().unwrap();
+        assert_eq!(&bytes[..4], b"MSCH");
+    }
+
+    #[test]
+    fn details_rejects_escape() {
+        let (_t, s, id) = setup(false);
+        assert!(details(&s, &id, "../instance.json", "tr").is_err());
     }
 }

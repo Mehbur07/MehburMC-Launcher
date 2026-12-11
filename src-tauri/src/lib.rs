@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder}
 
 use crate::commands::{
     accounts, admin, auth, calls, content, data, dialogs, files, friends, home, instances, library,
-    loaders, play, servers, skins, support, textures, update,
+    loaders, play, schematics, servers, skins, support, textures, update,
 };
 use crate::state::AppState;
 
@@ -113,6 +113,11 @@ pub fn run() {
             files::set_content_enabled,
             files::mod_groups,
             files::save_mod_groups,
+            schematics::list_schematics,
+            schematics::schematics_available,
+            schematics::schematic_details,
+            schematics::schematic_mesh,
+            schematics::open_schematics_folder,
             files::delete_instance_file,
             files::read_instance_log,
             loaders::list_loader_versions,

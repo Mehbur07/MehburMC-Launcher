@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-schematics-folder"
+description = "Enables the open_schematics_folder command without any pre-configured scope."
+commands.allow = ["open_schematics_folder"]
+
+[[permission]]
+identifier = "deny-open-schematics-folder"
+description = "Denies the open_schematics_folder command without any pre-configured scope."
+commands.deny = ["open_schematics_folder"]
