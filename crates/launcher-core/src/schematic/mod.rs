@@ -4,6 +4,7 @@
 pub mod list;
 pub mod litematic;
 pub mod materials;
+pub mod resources;
 
 /// Okunacak en büyük `.litematic` dosyası.
 pub const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
