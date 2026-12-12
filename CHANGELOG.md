@@ -3,6 +3,12 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler
 [SemVer](https://semver.org/lang/tr/) izler.
 
+## [0.36.1] — 2026-12-12
+
+### Düzeltildi
+- **Şematiklerin 3D önizlemesi açılmıyordu:** önizleme her zaman "3D önizleme açılamadı" diyordu, çünkü
+  launcher'ın güvenlik kuralı doku resminin yüklenme yolunu engelliyordu. Artık önizleme açılıyor.
+
 ## [0.36.0] — 2026-12-11
 
 ### Eklendi
