@@ -1,19 +1,19 @@
 {
-  "version": "0.36.1",
-  "notes": "### Düzeltildi\n- **Şematiklerin 3D önizlemesi açılmıyordu:** önizleme her zaman \"3D önizleme açılamadı\" diyordu, çünkü\n  launcher'ın güvenlik kuralı doku resminin yüklenme yolunu engelliyordu. Artık önizleme açılıyor.",
-  "pub_date": "2026-12-12T06:04:43Z",
+  "version": "0.37.0",
+  "notes": "### Değişti\n- **Yeni logo:** launcher'ın logosu ve uygulama simgesi yenilendi: turkuaz MMC bloğu ve üstünde duran\n  karakter.",
+  "pub_date": "2026-12-27T11:41:13Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUx6S3BRMmtYdWdlRTRySFpoTU9ZMllrY0c2QUo5TnFGS3l5aHlPczRyZHdINi81V29Ea0pyUzdjMjcxZ0xPTU5taGpKaHRlWEpZTS9PcnBPdUdEMUFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI0MjY2CWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM2LjEKc1hYTkZqYmxYbXM0YmIyTUJWMHNleXdyTmNZWlI3K1hWbjRyVnVyYVZ3YnZjdzZUcGIvemJCK3VkQjRsa0JVNjRCcmlCS2VyR1JzU2twVWZWaC92Q0E9PQo=",
-      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.1/MehburMC-Launcher_0.36.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUw3aWNBVGhPSXA5OGtZdEFTRnJDU1hveTV4cGZvQVBmZ0NRdlpZYncwWWZTUjdXTldOY0lhN0xESHJ5bDNuS01Oa1dEUnFsNGVtUTk2SEx0blhrcmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzcwMjUxCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNy4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM3LjAKSGpXU0IvZDNZQ0M1ajdrdU1kOFZPSHg4OU9LSUpRN0R0VklPSkNxa0FVeWRMR21CN1JISG9LaEVlVFluRGJSK2VzaEpjZC9OZDlvOTJxYnhLSmhwQWc9PQo=",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.37.0/MehburMC-Launcher_0.37.0_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUx6S3BRMmtYdWdlRTRySFpoTU9ZMllrY0c2QUo5TnFGS3l5aHlPczRyZHdINi81V29Ea0pyUzdjMjcxZ0xPTU5taGpKaHRlWEpZTS9PcnBPdUdEMUFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI0MjY2CWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM2LjEKc1hYTkZqYmxYbXM0YmIyTUJWMHNleXdyTmNZWlI3K1hWbjRyVnVyYVZ3YnZjdzZUcGIvemJCK3VkQjRsa0JVNjRCcmlCS2VyR1JzU2twVWZWaC92Q0E9PQo=",
-      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.1/MehburMC-Launcher_0.36.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUw3aWNBVGhPSXA5OGtZdEFTRnJDU1hveTV4cGZvQVBmZ0NRdlpZYncwWWZTUjdXTldOY0lhN0xESHJ5bDNuS01Oa1dEUnFsNGVtUTk2SEx0blhrcmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzcwMjUxCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNy4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjM3LjAKSGpXU0IvZDNZQ0M1ajdrdU1kOFZPSHg4OU9LSUpRN0R0VklPSkNxa0FVeWRMR21CN1JISG9LaEVlVFluRGJSK2VzaEpjZC9OZDlvOTJxYnhLSmhwQWc9PQo=",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.37.0/MehburMC-Launcher_0.37.0_x64-setup.exe"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUlJUFBnZm13Z285OGVhOEovRHZYRkhYTHFOdzM1aFpBMjVwUVBEOGxwak9mTFArL3lLY0tTaFdNLzIzWFhTaGNHS0RVdGRsWmFWTU81Q21sL24wemdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI0NTY5CWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNi4xX2FtZDY0LmRlYgl2ZXJzaW9uOjAuMzYuMQo5djdINjQwUkxQaG0waGV5TWprRG9NZlJaOVJQS294YURCeStsVjNOcG5kMTNVc2puUW9DUm1EbTNLRWFzeVA3dHhNU2xBdm5sZ0QzYVlCN0dhNE5BZz09Cg==",
-      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.36.1-linux/MehburMC-Launcher_0.36.1_amd64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTQ25zTHR6VWZtYUtnQjdmd0tJVlRYN1BDeGp5WkV6Z2sxWWJpVkdCWHgrSmhMYTlpZ1o2OHhGMkh0S0l4QUUzOGd0NDVSY0ViWTZCUlB5aExnMmxWcUlDZjhhSFFZM2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzcwNTQxCWZpbGU6TWVoYnVyTUMgTGF1bmNoZXJfMC4zNy4wX2FtZDY0LmRlYgl2ZXJzaW9uOjAuMzcuMAozZXIxdXhQMjhiQjhvOGtJTldEUm5IMzZvQlNRVHpEbUI4eG1vQWxEWis4eFhWTGI2Q3lJdmlWK0treG5WeStuZlFmY3dqTUVVQjZsbDlCTHNpalpDZz09Cg==",
+      "url": "https://github.com/Mehbur07/MehburMC-Launcher/releases/download/v0.37.0-linux/MehburMC-Launcher_0.37.0_amd64.deb"
     }
   }
 }
