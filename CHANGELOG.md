@@ -28,6 +28,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 - **Android uygulaması açıldıktan birkaç saniye sonra kapanıyordu:** telefonda ilk internet
   bağlantısında güvenlik sertifikası doğrulanamayıp uygulama çöküyordu. Artık sertifikalar
   uygulamayla gelen güvenilir listeyle doğrulanıyor.
+- Güvenlik açığı bulunan üç kütüphane (serde_json, url, cookie) güvenli sürümlerine yükseltildi.
 
 ## [0.32.0] — 2026-11-10
 
