@@ -3,6 +3,12 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler
 [SemVer](https://semver.org/lang/tr/) izler.
 
+## [Unreleased]
+
+### Değişti
+- **Yeni logo:** launcher'ın logosu ve uygulama simgesi yenilendi: turkuaz MMC bloğu ve üstünde duran
+  karakter.
+
 ## [0.36.1] — 2026-12-12
 
 ### Düzeltildi
