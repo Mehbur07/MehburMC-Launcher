@@ -57,12 +57,10 @@ impl Http {
                 .iter()
                 .filter_map(|der| reqwest::Certificate::from_der(der).ok()),
         );
-        let client = builder
-            .build()
-            .map_err(|source| CoreError::Network {
-                url: String::new(),
-                source,
-            })?;
+        let client = builder.build().map_err(|source| CoreError::Network {
+            url: String::new(),
+            source,
+        })?;
         Ok(Self { client, allowlist })
     }
 
