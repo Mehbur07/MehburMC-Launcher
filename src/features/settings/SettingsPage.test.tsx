@@ -116,7 +116,9 @@ describe("SettingsPage", () => {
     });
     expect(saved()?.phone).toEqual({ ...settings.phone, sensitivityPercent: 150 });
     await act(async () => {
-      fireEvent.change(screen.getByLabelText("Graphics translator"), { target: { value: "gl4es" } });
+      fireEvent.change(screen.getByLabelText("Graphics translator"), {
+        target: { value: "gl4es" },
+      });
     });
     expect(saved()?.phone.renderer).toBe("gl4es");
     expect(screen.getByText("Button visibility: 60%")).toBeTruthy();

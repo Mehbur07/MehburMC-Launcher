@@ -5,6 +5,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 
 ## [Unreleased]
 
+## [0.32.1] — 2026-12-27
+
 ### Eklendi
 - **Android sürümüne ilk adım:** launcher artık telefona kurulabilen bir APK olarak da derlenebiliyor
   (arm64, `npm run package:android`).
