@@ -96,6 +96,14 @@ Oyun beklenmedik şekilde kapanırsa bir **çöküş penceresi** açılır. Laun
 oyun logunu ve Java'nın hata dosyasını inceleyip olası nedeni ve çözümü gösterir (ör. "bellek
 yetmedi → RAM'i artır", "eksik bağımlılık → Fabric API'yi kur", "ekran kartı sürücüsü").
 Pencereden doğrudan profil ayarlarına, mod listesine veya **Onar**'a gidebilirsin.
+
+**Hızlı düzeltme:** launcher sorunu bir moda bağlayabildiyse pencerede düğmeler çıkar:
+- **Eksik modu kur:** eksik modu Modrinth'te arar, dosyanın gerçekten o mod olduğunu kontrol eder ve
+  gerekli diğer modlarla birlikte kurar. Mod profilde kapalı duruyorsa **Modu aç** yazar.
+- **Sorunlu modu kapat:** modu silmez, yalnız kapatır; **Geri al** ile hemen açabilirsin. Başka modlar
+  ona ihtiyaç duyuyorsa önce uyarır.
+- Sonra **Tekrar oyna**'ya bas. Launcher sen düğmeye basmadan hiçbir modu değiştirmez.
+
 Eski crash raporları için: profil ayrıntıları → **Loglar** → rapor → **Analiz et**.
 
 ## 5. Mod, resource pack, shader ve modpack
@@ -125,6 +133,18 @@ profili seç, **Aktar**'a bas; profilin bütün modları oraya gider. Kapalı mo
 - Hedefte zaten olan modlara dokunulmaz, eski sürümdeyse güncellenmez, hiçbir şey silinmez. Mod
   ayarları aktarılmaz.
 
+**Şematikler** (kenar çubuğunda **Şematikler**; yalnız bir profilde Litematica kuruluysa görünür):
+Litematica ile oyunda kaydettiğin yapılar (`schematics` klasöründeki `.litematic` dosyaları) burada
+listelenir, en son kaydedilen en üstte.
+- Bir şematiğe tıkla: sağda 3D önizleme açılır. Fareyle sürükleyerek döndür, tekerlekle yakınlaştır,
+  sağ tıkla sürükleyerek kaydır; sağ üstteki düğme görünümü sıfırlar.
+- **Malzemeler** sekmesi yapıyı kurmak için hangi bloktan kaç tane gerektiğini gösterir (su ve lav ayrı).
+  **Bilgiler** sekmesinde yazar, boyut, blok sayısı ve tarihler var.
+- Önizleme için oyunun dokuları gerekir: profili hiç başlatmadıysan önce bir kez başlat.
+- Çok büyük yapılarda bilgisayarı yormamak için yalnız dış yüzey çizilir.
+- **Nasıl kullanılır?** Litematica'yla alan seçmeyi, kaydetmeyi ve başka dünyada yüklemeyi anlatır.
+- Sayfa dosyalarına dokunmaz; silmek ya da taşımak için **Klasörü aç**'ı kullan.
+
 **Modpack'ler**:
 - Mod Tarayıcı'da tür olarak **Modpack** seçip kur, ya da
 - **Profiller → Modpack içe aktar** ile `.mrpack` veya CurseForge `.zip` dosyası seç.
@@ -132,6 +152,10 @@ profili seç, **Aktar**'a bas; profilin bütün modları oraya gider. Kapalı mo
 
 **Shader desteği**: Fabric/Quilt/NeoForge'da Iris + Sodium, Forge'da Oculus + Embeddium tek
 tıkla kurulur (profil → Genel → **Tek tıkla kur**).
+
+**Performans modları**: modlu profillerde (Fabric, Quilt, Forge, NeoForge) profil → Genel →
+**Performans modları → Tek tıkla kur**, ModernFix (daha hızlı açılış) ve FerriteCore'u (daha az
+bellek) kurar. Oynanışı değiştirmezler; profilin sürümü için olmayan mod atlanır.
 
 **MehburMC Kütüphanesi** (Mod Tarayıcı'nın son sekmesi): MehburMC kullanıcılarının yüklediği
 modlar, modpackler, resource packler ve shaderlar. Üstteki **Tümü / Modlar / Modpackler /
@@ -154,6 +178,11 @@ Resource packler / Shaderlar** düğmeleriyle türe göre süz.
   Profiller sayfasından başlatırsın. İndirilen dosya doğrulanır ve senin launcher'ında yeniden
   kontrol edilir; uyarı varsa önce sorulur. Hiçbir otomatik kontrol %100 güvenlik sağlamaz —
   şüpheli bir şey görürsen bayrak simgesiyle **Bildir**.
+- [MehburMC Kütüphane sitesinde](https://mehburmclibrary.github.io) bir içeriğin sayfasındaki
+  **Launcher'da aç** düğmesi launcher'ı açar (açıksa öne getirir) ve içeriği bu sekmede gösterir;
+  oradan **Kur** ile kurarsın. Bağlantı hiçbir şeyi kendiliğinden kurmaz. Tarayıcı ilk seferde
+  "MehburMC Launcher açılsın mı?" diye sorabilir. Portable sürüm bu bağlantıları açıldığında kendine
+  bağlar; birden fazla launcher kopyan varsa en son açtığın kullanılır.
 
 ### Aynı profili iki hesapla açmak
 
@@ -195,6 +224,17 @@ Profile çift tıkla: **Genel** (oynama süresi, son oynama, loader), **Modlar**
 **Shader Pack**, **Dünyalar**, **Ekran görüntüleri**, **Loglar** ve **Ayarlar** (ad, simge,
 Java, RAM, JVM argümanları, çözünürlük).
 
+**Dünya yedekleri** (**Dünyalar** sekmesi): yedek, dünyanın başka yerde duran bir kopyasıdır.
+- Oyun açılmadan önce, son yedekten beri değişen dünyalar kendiliğinden yedeklenir. Her dünyanın son
+  3 otomatik yedeği saklanır; sayıyı değiştirmek ya da özelliği kapatmak için Ayarlar → Oyun.
+  2 GB'tan büyük dünyalar kendiliğinden yedeklenmez, "Otomatik yedeklenmez" yazar.
+- **Yedekle** hemen bir yedek alır. Elle aldığın yedekler kendiliğinden silinmez.
+- **Yedekler** listesinde **Geri yükle**, dünyayı o tarihteki haline döndürür. Dünyanın o anki hali
+  önce yedeklenir, istersen ona geri dönebilirsin.
+- Dünya silerken **Silmeden önce yedekle** kutusu işaretli gelir. Silinen dünya, yedeği durdukça
+  listede "Silinmiş" olarak görünür ve geri yüklenebilir.
+- Oyun açıkken yedekleme, geri yükleme ve silme kilitlidir. Profili silersen yedekleri de silinir.
+
 Profil menüsünden (⋮) kopyalama, `.zip` olarak dışa aktarma ve silme yapılabilir; başka bir
 bilgisayara taşımak için **Profiller → İçe aktar**.
 
@@ -209,7 +249,7 @@ bilgisayara taşımak için **Profiller → İçe aktar**.
     ton çubuğu ve renk kodu var; launcher seçtiğin renge anında döner. Çok koyu renkler yazılar
     okunabilsin diye biraz daha açık gösterilir.
 - **Oyun**: oyun açılınca launcher'ın ne yapacağı (küçült / kapat / kapat, oyun kapanınca aç /
-  açık bırak), varsayılan RAM, eşzamanlı indirme sayısı.
+  açık bırak), varsayılan RAM, eşzamanlı indirme sayısı, dünyaları otomatik yedekleme.
   - "Kapat" seçiliyse launcher oyun ana menüye gelince kapanır, oyun çalışmaya devam eder
     (o oturumun oynama süresi kaydedilmez). Sesli aramadaysan launcher kapanmaz, küçülür.
   - "Kapat, oyun kapanınca aç" seçiliyse pencere oyun ana menüye gelince kapanır, launcher arka
@@ -217,6 +257,8 @@ bilgisayara taşımak için **Profiller → İçe aktar**.
     kapalıyken launcher'ı yeniden çalıştırırsan pencere hemen geri gelir.
 - **Sesli sohbet**: mikrofon seçimi, mikrofon testi (konuşunca çubuk hareket eder) ve
   **IP adresimi gizle** (bkz. Arkadaşlar → Sesli sohbet).
+- **Arkadaşlar**: **Ne oynadığımı göster** ve **Hangi sunucuda olduğumu göster** şalterleri
+  (bkz. Arkadaşlar → Ne oynuyor).
 - **Veri klasörü**: konum, klasörü aç, taşı (aşağıda).
 - **Gelişmiş**: hata ayıklama günlüğü.
 - **Hakkında**: sürüm, otomatik güncelleme denetimi.
@@ -229,6 +271,7 @@ Varsayılan konum `%APPDATA%\MehburMC\game\mc\`:
 launcher\    settings.json, accounts.json, state.json (hiç taşınmaz)
 versions\  libraries\  assets\  runtime\ (Java)
 instances\   profiller
+backups\     dünya yedekleri
 skins\  modpacks\  cache\  logs\
 ```
 
@@ -301,6 +344,12 @@ açışta neyin saklandığını anlatan bir onay ekranı çıkar.
   fotoğrafının sağ altında **neon lime bir daire** yanar ve listenin en üstünde dururlar. Senin
   aktif hesabının fotoğrafında da daire, arkadaşlarına çevrimiçi göründüğünü gösterir.
   Launcher'ı kapatınca (ya da internet gidince en geç ~1,5 dakikada) çevrimdışı görünürsün.
+- **Ne oynuyor:** arkadaşın oyundayken adının altında Minecraft sürümü ve mod yükleyicisi yazar.
+  Sunucusunu da paylaşıyorsa adresi görünür ve sohbetin üstünde **Yanına git** çıkar: adresi kontrol
+  et, profilini seç (sürüm ya da mod yükleyicisi farklıysa uyarı yazar) ve **Oyunu aç ve bağlan**.
+  Kendi paylaştığını **Ayarlar → Arkadaşlar**'dan seçersin: oyun bilgisi açık, sunucu adresi kapalı
+  başlar. Ev ağındaki (yerel) adresler hiç paylaşılmaz. Oyun, sunucudan ayrıldığını her zaman haber
+  vermez; adres bazen sen başka yere girene ya da oyunu kapatana kadar görünür kalabilir.
 - **Sil / engelle:** sohbetin üstündeki simgelerle. Engellenen kişi sana mesaj ve istek
   gönderemez; engeli listedeki **Engeli kaldır** ile açabilirsin.
 - **Kapatma:** **Arkadaşları kapat ve verilerimi sil** hesabını, mesajlarını, arkadaşlıklarını
@@ -308,7 +357,8 @@ açışta neyin saklandığını anlatan bir onay ekranı çıkar.
 
 Saklanan veriler: arkadaş kodun, görünen adın (seçili hesabının adı), mesajların, grupların ve
 grup mesajların, verdiğin takma adlar, kısa süreli arama kayıtları (kim kimi aradı; arama bittikten
-bir gün sonra silinir) ve paylaştığın mod listeleri/dosyaları. Bunları yalnızca sen
+bir gün sonra silinir), oyundayken ne oynadığın (yalnız son durum) ve paylaştığın mod
+listeleri/dosyaları. Bunları yalnızca sen
 ve arkadaşların (grup mesajlarını grubun üyeleri, takma adları yalnızca sen) görebilir. Arkadaşlar internet
 gerektirir; bağlantı yoksa sayfada "çevrimdışı" yazar, launcher'ın geri kalanı etkilenmez.
 

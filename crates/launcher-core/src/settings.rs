@@ -14,7 +14,11 @@ use crate::error::{CoreError, Result};
 use crate::fsutil::write_json_atomic;
 use crate::paths::Paths;
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
+
+/// Eşzamanlı indirme sayısının varsayılanı. 8 → 32 (K111): bir sürümün ilk
+/// açılışında inen ~4.000 küçük dosya ölçümde ortalama %28 daha hızlı indi.
+pub const DEFAULT_DOWNLOAD_CONCURRENCY: u32 = 32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -171,6 +175,14 @@ pub struct Settings {
     pub voice_input_device: Option<String>,
     /// Send call audio through the TURN relay so others never see our IP (K86).
     pub voice_hide_ip: bool,
+    /// Back up changed worlds before the game starts (K114).
+    pub auto_backup: bool,
+    /// Automatic backups kept per world.
+    pub backup_keep: u32,
+    /// Friends see the version and loader being played (K116).
+    pub share_activity: bool,
+    /// Friends also see the server; needs `share_activity`.
+    pub share_server: bool,
     /// Telefon oyun ayarları (A3, K105); masaüstünde kullanılmaz.
     pub phone: PhoneSettings,
 }
@@ -184,19 +196,24 @@ impl Default for Settings {
             accent_color: None,
             background_effects: true,
             debug_logging: false,
-            download_concurrency: 8,
+            download_concurrency: DEFAULT_DOWNLOAD_CONCURRENCY,
             default_memory_mb: 4096,
             launch_behavior: LaunchBehavior::Minimize,
             check_updates: true,
             curseforge_api_key: None,
             voice_input_device: None,
             voice_hide_ip: true,
+            auto_backup: true,
+            backup_keep: 3,
+            share_activity: true,
+            share_server: false,
             phone: PhoneSettings::default(),
         }
     }
 }
 
 pub const DOWNLOAD_CONCURRENCY_RANGE: std::ops::RangeInclusive<u32> = 1..=32;
+pub const BACKUP_KEEP_RANGE: std::ops::RangeInclusive<u32> = 1..=10;
 pub const MEMORY_MB_RANGE: std::ops::RangeInclusive<u32> = 512..=65536;
 
 impl Settings {
@@ -241,6 +258,9 @@ impl Settings {
         if !MEMORY_MB_RANGE.contains(&self.default_memory_mb) {
             return Err(CoreError::InvalidSetting("defaultMemoryMb".into()));
         }
+        if !BACKUP_KEEP_RANGE.contains(&self.backup_keep) {
+            return Err(CoreError::InvalidSetting("backupKeep".into()));
+        }
         if self
             .accent_color
             .as_deref()
@@ -260,6 +280,11 @@ impl Settings {
 
     fn migrate(&mut self) {
         // Future schema migrations go here, keyed on `schema_version`.
+        // 1 → 2: eski varsayılan (8) kaydedilmişse yenisine geç; elle seçilmiş
+        // başka bir değere dokunma.
+        if self.schema_version < 2 && self.download_concurrency == 8 {
+            self.download_concurrency = DEFAULT_DOWNLOAD_CONCURRENCY;
+        }
         self.schema_version = SCHEMA_VERSION;
     }
 
@@ -271,6 +296,9 @@ impl Settings {
         self.default_memory_mb = self
             .default_memory_mb
             .clamp(*MEMORY_MB_RANGE.start(), *MEMORY_MB_RANGE.end());
+        self.backup_keep = self
+            .backup_keep
+            .clamp(*BACKUP_KEEP_RANGE.start(), *BACKUP_KEEP_RANGE.end());
         // A bad hand-edited color must not block saving other settings.
         self.accent_color = self.accent_color.take().filter(|c| is_hex_color(c));
         self.phone.clamp();
@@ -350,6 +378,29 @@ mod tests {
     }
 
     #[test]
+    fn old_default_concurrency_moves_to_the_new_one() {
+        let (_t, paths) = temp_paths();
+        // Eski sürümün kaydettiği varsayılan (8) yükseltilir...
+        fs::write(
+            paths.settings_file(),
+            br#"{"schemaVersion":1,"downloadConcurrency":8}"#,
+        )
+        .unwrap();
+        let s = Settings::load(&paths).unwrap();
+        assert_eq!(s.download_concurrency, DEFAULT_DOWNLOAD_CONCURRENCY);
+        assert_eq!(s.schema_version, SCHEMA_VERSION);
+        // ...elle seçilmiş değer ve yeni şemadaki 8 olduğu gibi kalır.
+        for raw in [
+            r#"{"schemaVersion":1,"downloadConcurrency":4}"#,
+            r#"{"schemaVersion":2,"downloadConcurrency":8}"#,
+        ] {
+            fs::write(paths.settings_file(), raw).unwrap();
+            let s = Settings::load(&paths).unwrap();
+            assert!(matches!(s.download_concurrency, 4 | 8), "{raw}");
+        }
+    }
+
+    #[test]
     fn partial_and_unknown_fields_are_tolerated() {
         let (_t, paths) = temp_paths();
         fs::write(
@@ -359,10 +410,12 @@ mod tests {
         .unwrap();
         let s = Settings::load(&paths).unwrap();
         assert_eq!(s.accent, Accent::Green);
-        assert_eq!(s.download_concurrency, 8);
+        assert_eq!(s.download_concurrency, 32);
         // Settings from before K86 hide the IP in calls by default.
         assert!(s.voice_hide_ip);
         assert_eq!(s.voice_input_device, None);
+        // Settings from before K116 never share the server by themselves.
+        assert!(s.share_activity && !s.share_server);
     }
 
     #[test]

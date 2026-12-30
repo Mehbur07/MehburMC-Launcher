@@ -95,6 +95,9 @@ impl AppState {
             Ok(l) => l,
             Err(e) => return Self::failed(Some(paths), e),
         };
+        launcher
+            .activity
+            .set_sharing(settings.share_activity, settings.share_server);
 
         Self {
             paths: Some(paths),

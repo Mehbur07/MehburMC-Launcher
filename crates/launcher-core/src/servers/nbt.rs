@@ -5,6 +5,9 @@
 const MAX_DEPTH: usize = 512;
 /// Upper bound for array/list lengths read from a file.
 const MAX_LEN: usize = 16 * 1024 * 1024;
+/// Bir dosyada okunacak en çok etiket sayısı (sıkıştırılmış küçük bir dosyanın
+/// milyonlarca küçük etikete açılıp belleği doldurmasını önler).
+const MAX_NODES: usize = 1_000_000;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Tag {
@@ -73,7 +76,11 @@ impl Tag {
 
 /// Reads a root tag: `(name, compound)`.
 pub fn read(bytes: &[u8]) -> Result<(String, Tag), String> {
-    let mut r = Reader { buf: bytes, pos: 0 };
+    let mut r = Reader {
+        buf: bytes,
+        pos: 0,
+        nodes: 0,
+    };
     let id = r.u8()?;
     if id != 10 {
         return Err(format!("root tag is {id}, expected a compound"));
@@ -94,6 +101,8 @@ pub fn write(name: &str, tag: &Tag) -> Vec<u8> {
 struct Reader<'a> {
     buf: &'a [u8],
     pos: usize,
+    /// Şimdiye kadar okunan etiket sayısı (bkz. `MAX_NODES`).
+    nodes: usize,
 }
 
 impl Reader<'_> {
@@ -132,6 +141,10 @@ impl Reader<'_> {
     fn payload(&mut self, id: u8, depth: usize) -> Result<Tag, String> {
         if depth > MAX_DEPTH {
             return Err("nesting too deep".into());
+        }
+        self.nodes += 1;
+        if self.nodes > MAX_NODES {
+            return Err("too many tags".into());
         }
         Ok(match id {
             1 => Tag::Byte(self.u8()? as i8),
@@ -319,6 +332,14 @@ fn decode_mutf8(b: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejects_too_many_tags() {
+        // Küçük bir dosyadan milyonlarca etiket çıkıp belleği doldurmasın.
+        let list = Tag::List(1, vec![Tag::Byte(0); MAX_NODES + 1]);
+        let bytes = write("", &Tag::Compound(vec![("l".into(), list)]));
+        assert!(read(&bytes).is_err());
+    }
 
     #[test]
     fn mutf8_round_trip() {

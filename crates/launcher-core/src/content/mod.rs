@@ -5,6 +5,7 @@ pub mod icons;
 pub mod install;
 pub mod installed;
 pub mod metadata;
+pub mod missing;
 pub mod modpack;
 pub mod modrinth;
 pub mod pack_export;

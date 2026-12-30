@@ -5,6 +5,69 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 
 ## [Unreleased]
 
+### Eklendi
+- **Dünya yedekleme:** oyun açılmadan önce değişen dünyalar kendiliğinden yedeklenir. Profilin
+  **Dünyalar** sekmesinden elle yedek alabilir, bozulan ya da silinen bir dünyayı **Geri yükle** ile
+  kurtarabilirsin. Dünya silerken önce yedeklemek ister misin diye sorulur. Kaç yedek saklanacağı
+  Ayarlar → Oyun'dan seçilir.
+- **Çökünce tek tıkla düzeltme:** oyun bir mod yüzünden çökerse çöküş penceresinde **Eksik modu kur**
+  ve **Sorunlu modu kapat** düğmeleri çıkar, ardından **Tekrar oyna** ile devam edersin.
+- **Arkadaşın ne oynuyor:** Arkadaşlar sayfasında oyundaki arkadaşının hangi sürümü oynadığı yazar.
+  Sunucusunu da paylaşıyorsa **Yanına git** ile seçtiğin profille aynı sunucuya bağlanabilirsin.
+  Ayarlar → Arkadaşlar'da iki şalter var: oyun bilgisi açık, sunucu adresi kapalı başlar.
+
+### Güvenlik
+- Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
+  kapatılmış sürüme güncellendi.
+
+## [0.37.0] — 2026-12-27
+
+### Değişti
+- **Yeni logo:** launcher'ın logosu ve uygulama simgesi yenilendi: turkuaz MMC bloğu ve üstünde duran
+  karakter.
+
+## [0.36.1] — 2026-12-12
+
+### Düzeltildi
+- **Şematiklerin 3D önizlemesi açılmıyordu:** önizleme her zaman "3D önizleme açılamadı" diyordu, çünkü
+  launcher'ın güvenlik kuralı doku resminin yüklenme yolunu engelliyordu. Artık önizleme açılıyor.
+
+## [0.36.0] — 2026-12-11
+
+### Eklendi
+- **Şematikler:** Litematica kurulu bir profilin varsa kenar çubuğunda yeni **Şematikler** sayfası
+  çıkar. Oyunda kaydettiğin yapıları döndürülebilen 3D önizlemede oyundaki dokularıyla görebilir,
+  kurmak için hangi bloktan kaç tane gerektiğini (malzeme listesi) okuyabilirsin. **Nasıl
+  kullanılır?** düğmesi Litematica'yla yapı kaydetmeyi ve yüklemeyi 3 adımda anlatır.
+
+### Güvenlik
+- İnternetten gelen verileri okuyan kütüphaneler güvenlik açıkları kapatılmış sürümlere güncellendi.
+
+## [0.35.0] — 2026-11-18
+
+### Eklendi
+- **Launcher'da aç:** MehburMC Kütüphane sitesindeki bir içeriğin **Launcher'da aç** düğmesi
+  launcher'ı açar (açıksa öne getirir) ve içeriği Kütüphane sekmesinde vurgular; oradan tek tıkla
+  kurabilirsin. Bağlantı hiçbir şeyi kendiliğinden kurmaz.
+
+## [0.34.0] — 2026-11-18
+
+### Eklendi
+- **Performans modları:** modlu bir profilin Genel sekmesindeki **Tek tıkla kur** düğmesi ModernFix
+  (daha hızlı açılış) ve FerriteCore'u (daha az bellek) kurar. Sürüm için olmayan mod atlanır.
+
+### Değişti
+- **Daha hızlı ilk açılış:** aynı anda inen dosya sayısının varsayılanı 8'den 32'ye çıktı; bir sürümün
+  ilk hazırlığı ölçümde ~105 sn'den ~76 sn'ye indi. Ayarı elle değiştirdiysen dokunulmaz.
+
+## [0.33.0] — 2026-11-18
+
+### Eklendi
+- **MehburMC Kütüphane sitesi için hazırlık:** onaylı modlar, modpack'ler, resource pack'ler ve
+  shader'lar yakında [mehburmclibrary.github.io](https://mehburmclibrary.github.io) adresinde giriş
+  yapmadan görülüp indirilebilecek. Sunucu tarafı `supabase/library_web.sql` ile eklendi.
+- **Admin → Onay kuyruğu:** siteden yüklenen içerik "Siteden yüklendi" rozetiyle görünür.
+
 ## [0.32.1] — 2026-12-27
 
 ### Eklendi

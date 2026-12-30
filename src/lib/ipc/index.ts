@@ -31,13 +31,18 @@ import type { ChatMessage } from "./bindings/ChatMessage";
 import type { GroupMessage } from "./bindings/GroupMessage";
 import type { CrashInfo } from "./bindings/CrashInfo";
 import type { ErrorPayload } from "./bindings/ErrorPayload";
+import type { MissingModResult } from "./bindings/MissingModResult";
 import type { FileEntry } from "./bindings/FileEntry";
+import type { WorldBackup } from "./bindings/WorldBackup";
+import type { WorldEntry } from "./bindings/WorldEntry";
 import type { Friend } from "./bindings/Friend";
 import type { FriendInstallResult } from "./bindings/FriendInstallResult";
 import type { FriendsStatus } from "./bindings/FriendsStatus";
 import type { FavoriteServer } from "./bindings/FavoriteServer";
 import type { GameServer } from "./bindings/GameServer";
 import type { ServerStatus } from "./bindings/ServerStatus";
+import type { SchematicDetails } from "./bindings/SchematicDetails";
+import type { SchematicProfile } from "./bindings/SchematicProfile";
 import type { ReportReason } from "./bindings/ReportReason";
 import type { SharedTexture } from "./bindings/SharedTexture";
 import type { Visibility } from "./bindings/Visibility";
@@ -46,6 +51,7 @@ import type { SharedList } from "./bindings/SharedList";
 import type { ImportResult } from "./bindings/ImportResult";
 import type { InstallRequest } from "./bindings/InstallRequest";
 import type { InstallResult } from "./bindings/InstallResult";
+import type { PerformanceModsResult } from "./bindings/PerformanceModsResult";
 import type { InstalledItem } from "./bindings/InstalledItem";
 import type { ModGroup } from "./bindings/ModGroup";
 import type { Folder } from "./bindings/Folder";
@@ -138,10 +144,28 @@ export const ipc = {
   modGroups: (id: string) => invoke<ModGroup[]>("mod_groups", { id }),
   saveModGroups: (id: string, groups: ModGroup[]) =>
     invoke<ModGroup[]>("save_mod_groups", { id, groups }),
+  // Şematikler (K113)
+  listSchematics: () => invoke<SchematicProfile[]>("list_schematics"),
+  schematicsAvailable: () => invoke<boolean>("schematics_available"),
+  schematicDetails: (instanceId: string, path: string, lang: string) =>
+    invoke<SchematicDetails>("schematic_details", { instanceId, path, lang }),
+  /** 3D paket (ham bayt); oyun jar'ı yoksa boş. */
+  schematicMesh: (instanceId: string, path: string) =>
+    invoke<ArrayBuffer>("schematic_mesh", { instanceId, path }),
+  openSchematicsFolder: (instanceId: string) =>
+    invoke<void>("open_schematics_folder", { instanceId }),
   toggleInstanceFile: (id: string, folder: Folder, name: string) =>
     invoke<FileEntry>("toggle_instance_file", { id, folder, name }),
   deleteInstanceFile: (id: string, folder: Folder, name: string) =>
     invoke<void>("delete_instance_file", { id, folder, name }),
+  /** Worlds with their backups (K114). */
+  listWorlds: (id: string) => invoke<WorldEntry[]>("list_worlds", { id }),
+  backupWorld: (id: string, world: string) => invoke<WorldBackup>("backup_world", { id, world }),
+  restoreWorld: (id: string, backup: string) => invoke<void>("restore_world", { id, backup }),
+  /** Deletes a world; if the backup asked for fails, the world stays. */
+  deleteWorld: (id: string, world: string, backupFirst: boolean) =>
+    invoke<void>("delete_world", { id, world, backupFirst }),
+  deleteBackup: (id: string, backup: string) => invoke<void>("delete_backup", { id, backup }),
   readInstanceLog: (id: string, folder: Folder, name: string) =>
     invoke<string>("read_instance_log", { id, folder, name }),
 
@@ -149,6 +173,12 @@ export const ipc = {
     invoke<LoaderVersion[]>("list_loader_versions", { kind, mc }),
   importOptifine: () => invoke<OptifineInfo>("import_optifine"),
   installShaderSupport: (id: string) => invoke<InstallResult>("install_shader_support", { id }),
+  /** ModernFix + FerriteCore (K111); her biri ayrı denenir. */
+  installPerformanceMods: (id: string) =>
+    invoke<PerformanceModsResult>("install_performance_mods", { id }),
+  /** Finds, checks and installs the mod a crash reported as missing (K115). */
+  installMissingMod: (id: string, modId: string) =>
+    invoke<MissingModResult>("install_missing_mod", { id, modId }),
 
   searchModrinth: (query: SearchQuery) => invoke<SearchPage>("search_modrinth", { query }),
   projectVersions: (project: string, projectType: ProjectType, instanceId?: string) =>
@@ -317,6 +347,8 @@ export const ipc = {
     invoke<number>("call_signal", { call, signals }),
   callIceConfig: () => invoke<IceConfig>("call_ice_config"),
   callsSnapshot: () => invoke<CallPoll>("calls_snapshot"),
+  /** The library item a mehburmc:// link asked for, once (K112). */
+  takeDeepLink: () => invoke<number | null>("take_deep_link"),
   myShares: () => invoke<SharedList[]>("my_shares"),
   shareInstance: (id: string) => invoke<SharedList>("share_instance", { id }),
   unshareInstance: (id: string) => invoke<void>("unshare_instance", { id }),
@@ -379,6 +411,11 @@ export async function subscribe(handlers: {
     a();
     b();
   };
+}
+
+/** A mehburmc:// link arrived; fetch it with `ipc.takeDeepLink` (K112). */
+export function subscribeDeepLink(onLink: () => void): Promise<UnlistenFn> {
+  return listen("app://deep-link", () => onLink());
 }
 
 /** Call state and set-up messages from the Rust poll loop (K86). */

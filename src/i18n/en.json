@@ -14,6 +14,7 @@
     "instances": "Instances",
     "browse": "Mod Browser",
     "modToggle": "Mod Toggle",
+    "schematics": "Schematics",
     "accounts": "Accounts",
     "skins": "Skin & Cape",
     "friends": "Friends",
@@ -76,7 +77,7 @@
     "moveDataFolder": "Move data folder",
     "about": "About",
     "version": "Version {{version}}",
-    "telemetry": "No telemetry: MehburMC Launcher sends no usage data.",
+    "telemetry": "No telemetry: MehburMC Launcher collects no usage statistics.",
     "game": "Game",
     "launchBehavior": "When the game starts",
     "launchBehaviorHint": "With \"Close\", the launcher quits once the game reaches the main menu; the game keeps running (play time is not recorded for that session). With \"Close, reopen after the game\", the window closes, the launcher waits in the background and opens again by itself when the game exits (play time is recorded). In a voice call the launcher only minimizes.",
@@ -119,6 +120,14 @@
       "hideIp": "Hide my IP address",
       "hideIpHint": "Audio goes through the Cloudflare relay so people in the call cannot see your IP address. Off: audio goes direct (slightly lower latency), but others can see your IP address."
     },
+    "autoBackup": "Back up worlds automatically",
+    "autoBackupHint": "Worlds changed since their last backup are backed up before the game starts (up to 2 GB each).",
+    "backupKeep": "Automatic backups to keep",
+    "backupKeepHint": "Per world. A new one replaces the oldest; backups you make yourself always stay.",
+    "shareActivity": "Show what I play",
+    "shareActivityHint": "While a game runs, your friends see its Minecraft version and mod loader. Your profile name and mods stay hidden.",
+    "shareServer": "Show which server I am on",
+    "shareServerHint": "Your friends see the server's address and can come along with \"Join\". Addresses in your home (local) network are never shared. If the server runs at your home, the address may be your internet address (IP).",
     "phone": {
       "title": "Playing on the phone",
       "renderer": "Graphics translator",
@@ -290,6 +299,10 @@
       "timeout": "The server did not answer in time.",
       "badResponse": "No Minecraft server answers at this address (or it is a very old version)."
     },
+    "schematic": {
+      "invalid": "Could not read the schematic ({{path}}): {{reason}}",
+      "tooLarge": "The schematic is too large to preview ({{path}})."
+    },
     "textures": {
       "authorInvalid": "This account name does not belong to this installation; rename the account to share.",
       "fileMissing": "The image could not be uploaded; try again.",
@@ -355,7 +368,7 @@
     "drag": "Drag to reorder",
     "playTime": "Play time",
     "deleteTitle": "Delete instance?",
-    "deleteBody": "\"{{name}}\" will be deleted permanently, including its worlds and mods.",
+    "deleteBody": "\"{{name}}\" will be deleted permanently, including its worlds, world backups and mods.",
     "importModpack": "Import modpack"
   },
   "instance": {
@@ -423,7 +436,6 @@
       "mods": "No mods",
       "resourcePacks": "No resource packs",
       "shaderPacks": "No shader packs",
-      "saves": "No worlds yet",
       "screenshots": "No screenshots",
       "logs": "No log files"
     },
@@ -431,8 +443,55 @@
     "screenshotsHint": "Press F2 in game to take a screenshot.",
     "enabled": "Enabled",
     "deleteTitle": "Delete?",
-    "deleteBody": "\"{{name}}\" will be deleted permanently.",
-    "deleteWorld": "The world \"{{name}}\" will be deleted permanently. This cannot be undone."
+    "deleteBody": "\"{{name}}\" will be deleted permanently."
+  },
+  "worlds": {
+    "count": "{{count}} worlds",
+    "empty": "No worlds yet",
+    "autoOn": "Changed worlds are backed up automatically before the game starts.",
+    "autoOff": "Automatic backups are turned off in Settings. Only manual backups are made.",
+    "playing": "This instance is in use. Close the game first to back up or restore a world.",
+    "gone": "Deleted",
+    "tooBig": "No automatic backup",
+    "tooBigHint": "Worlds over 2 GB are not backed up automatically so the game does not take long to start. Use \"Back up\" to do it yourself.",
+    "backup": "Back up",
+    "backupNamed": "Back up: {{name}}",
+    "deleteNamed": "Delete world: {{name}}",
+    "backups": "Backups ({{count}})",
+    "noBackups": "No backups",
+    "kind": {
+      "auto": "Automatic",
+      "manual": "Manual",
+      "beforeRestore": "Before a restore"
+    },
+    "restore": "Restore",
+    "deleteBackup": "Delete backup",
+    "backingUp": "Backing up…",
+    "restoring": "Restoring…",
+    "deleting": "Deleting…",
+    "backedUp": "\"{{name}}\" is backed up.",
+    "restored": "\"{{name}}\" is restored.",
+    "deleted": "\"{{name}}\" is deleted.",
+    "deletedWithBackup": "\"{{name}}\" is deleted. Its backup stays in this list.",
+    "backupDeleted": "Backup deleted.",
+    "backupFirst": "Back up before deleting ({{size}})",
+    "deleteForever": "This world has no backups. Once deleted, it cannot be recovered.",
+    "deleteKeepsOld": "Older backups stay, but anything you did since the last one is lost.",
+    "confirm": {
+      "deleteWorld": {
+        "title": "Delete this world?",
+        "body": "The world \"{{name}}\" will be deleted."
+      },
+      "restore": {
+        "title": "Restore this backup?",
+        "body": "\"{{name}}\" goes back to how it was on {{date}}. The current world is backed up first, so you can return to it.",
+        "bodyGone": "\"{{name}}\" comes back as it was on {{date}}."
+      },
+      "deleteBackup": {
+        "title": "Delete this backup?",
+        "body": "The backup of \"{{name}}\" from {{date}} will be deleted permanently."
+      }
+    }
   },
   "logs": {
     "crash": "Crash"
@@ -483,6 +542,7 @@
     "natives": "Natives",
     "assets": "Assets",
     "java": "Java",
+    "backup": "Backing up worlds",
     "launching": "Launching",
     "content": "Content"
   },
@@ -526,6 +586,15 @@
     "installing": "Installing…",
     "installed": "Installed: {{files}}",
     "nothing": "Already installed: {{mods}}"
+  },
+  "perfMods": {
+    "title": "Performance mods",
+    "body": "Installs ModernFix (faster start-up) and FerriteCore (less memory) from Modrinth into the mods folder. They do not change gameplay.",
+    "install": "One-click install",
+    "installing": "Installing…",
+    "installed": "Installed: {{files}}",
+    "nothing": "Already installed: {{mods}}",
+    "unavailable": "Not available for this version: {{mods}}"
   },
   "browse": {
     "target": "Target instance",
@@ -1048,6 +1117,24 @@
         "title": "Corrupt file",
         "hint": "A jar/zip file looks damaged. Use \"Repair\" to verify game files; if it is a mod, download it again."
       }
+    },
+    "quick": {
+      "title": "Quick fix",
+      "missing": "{{id}} is missing",
+      "neededBy": "{{name}} needs this mod.",
+      "isOff": "It is in the instance but turned off.",
+      "install": "Install missing mod",
+      "installing": "Finding and installing…",
+      "working": "Wait…",
+      "enable": "Turn mod on",
+      "disable": "Turn off this mod",
+      "breaks": "Without it these mods will not work either: {{names}}. You would have to turn them off too.",
+      "installed": "{{name}} installed ({{files}}).",
+      "present": "{{name}} is already installed.",
+      "enabled": "{{name}} is on.",
+      "disabled": "{{name}} is off. It is not deleted; you can turn it back on any time.",
+      "undo": "Undo",
+      "playAgain": "Play again"
     }
   },
   "update": {
@@ -1074,7 +1161,7 @@
   "friends": {
     "consentTitle": "Turn on Friends",
     "consentBody": "To chat with friends and share mods, the launcher creates an anonymous identity for you on the MehburMC server (Supabase). No e-mail or password needed.",
-    "consentStored": "Stored on the server: your friend code, display name and profile photo (your selected account's name and photo, or its skin head), friendships, messages and the mod lists/files you share. While the launcher is open, your friends see you online.",
+    "consentStored": "Stored on the server: your friend code, display name and profile photo (your selected account's name and photo, or its skin head), friendships, messages and the mod lists/files you share. While the launcher is open, your friends see you online. While you play, your friends also see which version you play; you can turn this off in Settings.",
     "consentPrivate": "Only you and the person you talk to can read your messages; only your friends can see your mod lists.",
     "consentDelete": "\"Turn off friends and delete my data\" removes your friends data (profile, photo, friendships, messages, shared files) from the server at any time. Your account names stay reserved; deleting an account frees its name.",
     "enable": "Agree and turn on",
@@ -1178,6 +1265,17 @@
       "leaveTitle": "Leave {{name}}?",
       "leaveBody": "You will no longer see this group's messages. If you own it, the longest-standing member takes over; if you are the last one, the group is deleted.",
       "chatLabel": "{{name}} group chat"
+    },
+    "activity": {
+      "playing": "Playing Minecraft {{game}}",
+      "join": "Join",
+      "joinTitle": "Join {{name}}?",
+      "joinConfirm": "Start game and connect",
+      "address": "Server to connect to",
+      "trust": "This address comes from your friend. If you do not know the server, ask them first.",
+      "profile": "With which profile?",
+      "versionDiffers": "Your friend plays {{theirs}}, this profile is {{mine}}. The server may not accept this version.",
+      "loaderDiffers": "Your friend plays {{theirs}}, this profile is {{mine}}. If the server needs mods, you may not get in."
     }
   },
   "support": {
@@ -1296,6 +1394,7 @@
     "approved": "Approved content",
     "empty": "Nothing approved yet",
     "emptyHint": "Uploads appear here once an admin approves them.",
+    "linkMissing": "This item is not in the library. It may have been removed or not approved yet.",
     "withdraw": "Withdraw",
     "withdrawTitle": "Withdraw this upload?",
     "withdrawMessage": "\"{{name}}\" will be removed from the library and the server.",
@@ -1527,7 +1626,8 @@
       "reject": "Reject",
       "rejectTitle": "Reject \"{{name}}\"?",
       "myScan": "Your scan",
-      "uploaderScan": "Uploader's scan: {{count}} findings"
+      "uploaderScan": "Uploader's scan: {{count}} findings",
+      "fromWeb": "Uploaded on the website"
     },
     "published": {
       "hint": "Mods everyone can see in the library. A removed mod shows as \"Rejected\" to its uploader only.",
@@ -1704,5 +1804,56 @@
     "delete": "Delete group {{name}}",
     "deleteTitle": "Delete the group \"{{name}}\"?",
     "deleteMessage": "Only the group is deleted; the mods and whether they are on stay as they are."
+  },
+  "schematics": {
+    "title": "Schematics",
+    "subtitle": "Builds you saved with Litematica. Spin them around and see the materials you need.",
+    "list": "Schematics",
+    "allProfiles": "All profiles",
+    "howTo": "How it works",
+    "openFolder": "Open folder",
+    "empty": "No schematics yet",
+    "emptyHint": "Save a build with Litematica in the game and it shows up here.",
+    "unreadable": "This schematic could not be read. The file may be broken, or the game may still be writing it.",
+    "size": "{{x}}×{{y}}×{{z}}",
+    "tabs": {
+      "materials": "Materials",
+      "info": "Info"
+    },
+    "materials": {
+      "total": "{{blocks}} blocks · {{kinds}} kinds",
+      "liquids": "Liquids",
+      "none": "This schematic has no blocks."
+    },
+    "info": {
+      "author": "Author",
+      "description": "Description",
+      "size": "Size",
+      "sizeValue": "{{x}} × {{y}} × {{z}}",
+      "blocks": "Total blocks",
+      "regions": "Regions",
+      "created": "Created",
+      "modified": "Modified",
+      "file": "File",
+      "profile": "Profile"
+    },
+    "viewer": {
+      "loading": "Preparing the 3D preview…",
+      "reset": "Reset view",
+      "hint": "Drag: rotate · Wheel: zoom · Right drag: pan",
+      "simplified": "This build is very large: only its outside is shown.",
+      "noGame": "Start this profile once to see the preview (the game's textures are needed).",
+      "tooLarge": "This build is too large for the 3D preview. The material list is still below.",
+      "failed": "The 3D preview could not be opened."
+    },
+    "steps": {
+      "intro": "Litematica is a mod that saves a build in the game and helps you rebuild it in another world.",
+      "selectTitle": "1. Select the area",
+      "select": "Holding a stick (Litematica's tool), left-click one corner of the build and right-click the opposite corner. The selection shows as a colored box.",
+      "saveTitle": "2. Save",
+      "save": "Press M to open the Litematica menu → Area Editor → Save Schematic and give it a name. The file goes to the profile's schematics folder and appears here.",
+      "loadTitle": "3. Load it in another world",
+      "load": "M → Load Schematics → pick it → Load. A see-through ghost of the build appears; the Material List tells you how many of each block you need."
+    }
   }
 }

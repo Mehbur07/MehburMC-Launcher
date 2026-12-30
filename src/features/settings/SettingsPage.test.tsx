@@ -14,6 +14,7 @@ vi.mock("../../lib/ipc", async (orig) => ({
 
 import "../../i18n";
 import { applyLanguage } from "../../i18n";
+import type { AuthStatus } from "../../lib/ipc/bindings/AuthStatus";
 import type { Bootstrap } from "../../lib/ipc/bindings/Bootstrap";
 import type { Settings } from "../../lib/ipc/bindings/Settings";
 import { useApp } from "../../stores/app";
@@ -33,6 +34,10 @@ const settings: Settings = {
   defaultMemoryMb: 4096,
   launchBehavior: "minimize",
   checkUpdates: true,
+  autoBackup: true,
+  backupKeep: 3,
+  shareActivity: true,
+  shareServer: false,
   phone: {
     renderer: "auto",
     resolutionPercent: 100,
@@ -174,6 +179,44 @@ describe("SettingsPage", () => {
     expect(
       ipcMock.saveSettings.mock.calls.some(([s]) => (s as Settings).downloadConcurrency === 99),
     ).toBe(false);
+  });
+
+  it("saves the world backup settings", async () => {
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole("switch", { name: "Back up worlds automatically" }));
+    await vi.waitFor(() => expect(saved()?.autoBackup).toBe(false));
+    fireEvent.change(screen.getByLabelText("Automatic backups to keep"), {
+      target: { value: "5" },
+    });
+    await vi.waitFor(() => expect(saved()?.backupKeep).toBe(5));
+  });
+
+  it("shares the game by default and the server only when asked", async () => {
+    render(<SettingsPage />);
+    const game = screen.getByRole("switch", { name: "Show what I play" });
+    const server = screen.getByRole("switch", { name: "Show which server I am on" });
+    expect(game).toBeChecked();
+    expect(server).not.toBeChecked();
+
+    fireEvent.click(server);
+    await vi.waitFor(() => expect(saved()?.shareServer).toBe(true));
+    // Turning the game off also forgets the server switch.
+    fireEvent.click(game);
+    await vi.waitFor(() =>
+      expect(saved()).toMatchObject({ shareActivity: false, shareServer: false }),
+    );
+    expect(server).toBeDisabled();
+    fireEvent.click(game);
+    await vi.waitFor(() =>
+      expect(saved()).toMatchObject({ shareActivity: true, shareServer: false }),
+    );
+    expect(server).not.toBeChecked();
+  });
+
+  it("hides the sharing switches for an offline account", () => {
+    useAuth.setState({ status: { localAccount: true } as AuthStatus });
+    render(<SettingsPage />);
+    expect(screen.queryByRole("switch", { name: "Show what I play" })).not.toBeInTheDocument();
   });
 
   it("toggles update checks and checks on demand", async () => {

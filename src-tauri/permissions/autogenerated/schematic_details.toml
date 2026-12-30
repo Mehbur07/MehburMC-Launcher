@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-schematic-details"
+description = "Enables the schematic_details command without any pre-configured scope."
+commands.allow = ["schematic_details"]
+
+[[permission]]
+identifier = "deny-schematic-details"
+description = "Denies the schematic_details command without any pre-configured scope."
+commands.deny = ["schematic_details"]

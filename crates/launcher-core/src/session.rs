@@ -7,8 +7,9 @@ use tokio_util::sync::CancellationToken;
 
 use crate::auth::avatar::{self, AvatarStore};
 use crate::auth::store::AccountStore;
-use crate::content::install::{self, InstallRequest, InstallResult};
+use crate::content::install::{self, InstallRequest, InstallResult, PerformanceModsResult};
 use crate::content::installed::{self, InstalledItem};
+use crate::content::missing::{self, MissingModResult};
 use crate::content::modpack::{self, ImportResult, PackKind};
 use crate::content::transfer::{self, TransferResult};
 use crate::content::{modrinth, shaders};
@@ -18,7 +19,9 @@ use crate::error::{CoreError, Result};
 use crate::events::{CoreEvent, EventSink};
 use crate::events::{Progress, Stage};
 use crate::friends::FriendsClient;
+use crate::friends::activity::ActivityTracker;
 use crate::friends::share::{FriendInstallResult, SharedList};
+use crate::instance::backups;
 use crate::instance::files::Folder;
 use crate::instance::{Instance, InstancePatch, InstanceStore, LoaderSpec, Running, split_args};
 use crate::launch::process::GameExit;
@@ -98,6 +101,10 @@ pub struct Launcher {
     pub servers: ServerStore,
     pub tasks: Arc<TaskRegistry>,
     pub running: Running,
+    /// Running games and what friends may see of them (K116).
+    pub activity: Arc<ActivityTracker>,
+    /// One world backup or restore at a time.
+    backup_io: std::sync::Mutex<()>,
     /// Accounts whose name another MehburMC user reserved first (K67).
     name_conflicts: std::sync::Mutex<std::collections::HashSet<String>>,
 }
@@ -120,6 +127,8 @@ impl Launcher {
             skins: SkinStore::new(paths),
             tasks,
             running: Running::default(),
+            activity: Default::default(),
+            backup_io: Default::default(),
             name_conflicts: Default::default(),
         }))
     }
@@ -197,11 +206,20 @@ impl Launcher {
             target: LaunchTarget::current(),
         };
 
+        // Another account already plays this instance: its worlds are in use.
+        let backup = (mode == StartMode::Play
+            && settings.auto_backup
+            && self.running.holders(&inst.id) == 1)
+            .then_some(settings.backup_keep);
+
         let this = self.clone();
         let tid = task_id.clone();
         tokio::spawn(async move {
             let _claim = claim;
             let result: Result<()> = async {
+                if let Some(keep) = backup {
+                    this.backup_worlds(&inst.id, keep, &tid, &cancel).await?;
+                }
                 let installed = loader::ensure_installed(
                     &this.ctx,
                     &inst.mc_version,
@@ -277,6 +295,7 @@ impl Launcher {
                 }
                 this.tasks.set_status(&tid, TaskStatus::Playing);
                 hooks.game_started(&inst);
+                let playing = this.activity.begin(&inst.mc_version, inst.loader.kind);
                 // "Close on launch": the launcher quits while the game runs,
                 // so the game must not write into launcher-owned pipes.
                 let output_file = (settings.launch_behavior == LaunchBehavior::Close)
@@ -286,6 +305,7 @@ impl Launcher {
                     process::RunHooks {
                         on_ready: Some(Box::new(move || h.game_ready(&i))),
                         output_file: output_file.clone(),
+                        on_line: Some(playing.reader()),
                     }
                 };
                 let mut exit = process::run_with(
@@ -316,6 +336,7 @@ impl Launcher {
                     )
                     .await;
                 }
+                drop(playing);
                 if let Ok(e) = &exit {
                     this.after_exit(&inst, &opts.game_dir, &tid, e);
                     hooks.game_exited(&inst, e);
@@ -357,6 +378,73 @@ impl Launcher {
                 info,
             });
         }
+    }
+
+    /// Backs up the changed worlds before the game starts (K114). Problems
+    /// are only logged; cancelling the task cancels this too.
+    async fn backup_worlds(
+        self: &Arc<Self>,
+        instance_id: &str,
+        keep: u32,
+        task: &str,
+        cancel: &CancellationToken,
+    ) -> Result<()> {
+        let progress = Progress::new(self.ctx.events.clone(), task, Stage::Backup);
+        let (this, id, token) = (self.clone(), instance_id.to_owned(), cancel.clone());
+        let done = tokio::task::spawn_blocking(move || {
+            backups::auto(&this.instances, &id, keep, &progress, &token)
+        })
+        .await;
+        match done {
+            Ok(Err(CoreError::Cancelled)) => Err(CoreError::Cancelled),
+            Ok(Err(e)) => {
+                tracing::warn!(error = %e.detail(), "automatic world backup failed");
+                Ok(())
+            }
+            Ok(Ok(_)) => Ok(()),
+            Err(e) => {
+                tracing::warn!(error = %e, "automatic world backup stopped");
+                Ok(())
+            }
+        }
+    }
+
+    /// Worlds of an instance with their backups.
+    pub fn worlds(&self, id: &str) -> Result<Vec<backups::WorldEntry>> {
+        // Tidying up an interrupted restore must not race with a running one.
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::list(&self.instances, id)
+    }
+
+    /// Backs up one world now. The instance is reserved meanwhile: a game
+    /// writing to the world would leave a broken backup.
+    pub fn backup_world(&self, id: &str, world: &str) -> Result<backups::WorldBackup> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::create(&self.instances, &inst.id, world)
+    }
+
+    /// Puts a backup back in place (the current world is backed up first).
+    pub fn restore_world(&self, id: &str, backup: &str, keep: u32) -> Result<()> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::restore(&self.instances, &inst.id, backup, keep)
+    }
+
+    /// Deletes a world, by default after backing it up.
+    pub fn delete_world(&self, id: &str, world: &str, backup_first: bool) -> Result<()> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::delete_world(&self.instances, &inst.id, world, backup_first)
+    }
+
+    pub fn delete_backup(&self, id: &str, backup: &str) -> Result<()> {
+        // A restore may be reading this very file.
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::delete(&self.instances, id, backup)
     }
 
     /// Hands the account's offline skin to CustomSkinLoader, if installed.
@@ -405,6 +493,44 @@ impl Launcher {
             &inst,
             &dir,
             requests,
+            &install::quiet_progress(),
+            &CancellationToken::new(),
+        )
+        .await
+    }
+
+    /// Performans modlarını (K111) profile kurar.
+    pub async fn install_performance_mods(
+        &self,
+        instance_id: &str,
+    ) -> Result<PerformanceModsResult> {
+        let inst = self.instances.get(instance_id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let dir = self.instances.dir(&inst.id)?;
+        install::install_performance_mods(
+            &self.ctx,
+            &inst,
+            &dir,
+            &install::quiet_progress(),
+            &CancellationToken::new(),
+        )
+        .await
+    }
+
+    /// Installs the mod a crash reported as missing (K115).
+    pub async fn install_missing_mod(
+        &self,
+        instance_id: &str,
+        mod_id: &str,
+    ) -> Result<MissingModResult> {
+        let inst = self.instances.get(instance_id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let dir = self.instances.dir(&inst.id)?;
+        missing::install(
+            &self.ctx,
+            &inst,
+            &dir,
+            mod_id,
             &install::quiet_progress(),
             &CancellationToken::new(),
         )

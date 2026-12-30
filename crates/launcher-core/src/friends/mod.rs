@@ -3,6 +3,7 @@
 //! this client only holds an anonymous identity in `launcher/friends.json`.
 
 pub mod account;
+pub mod activity;
 pub mod admin;
 pub mod avatar;
 pub mod calls;
@@ -121,6 +122,8 @@ pub struct Friend {
     pub online: bool,
     /// The caller's own name for this friend (K85); only the caller sees it.
     pub nickname: Option<String>,
+    /// The running game, if the friend shares it (K116).
+    pub activity: Option<activity::FriendActivity>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -270,6 +273,7 @@ pub struct FriendsClient {
     google: std::sync::Mutex<Option<tokio_util::sync::CancellationToken>>,
     /// Active voice call and cached ICE servers (K86).
     calls: calls::CallCache,
+    missing_activity: activity::MissingSql,
 }
 
 impl FriendsClient {
@@ -284,6 +288,7 @@ impl FriendsClient {
             local: std::sync::atomic::AtomicBool::new(ctx.paths.local_account_file().is_file()),
             google: std::sync::Mutex::new(None),
             calls: calls::CallCache::default(),
+            missing_activity: activity::MissingSql::default(),
             ctx,
         }
     }
@@ -637,14 +642,20 @@ impl FriendsClient {
     }
 
     pub async fn friends(&self) -> Result<Vec<Friend>> {
-        let rows: Vec<FriendRow> = self.rpc("my_friends", json!({})).await?;
+        let (rows, mut activities) = tokio::join!(
+            self.rpc::<Vec<FriendRow>>("my_friends", json!({})),
+            self.activities()
+        );
+        let rows = rows?;
         let mut out = Vec::with_capacity(rows.len());
         for r in rows {
             let avatar = match (&r.avatar_sha1, r.status) {
                 (Some(sha), FriendStatus::Accepted) => self.friend_avatar(&r.id, sha).await,
                 _ => None,
             };
+            let online = r.online && r.status == FriendStatus::Accepted;
             out.push(Friend {
+                activity: activities.remove(&r.id).filter(|_| online),
                 id: r.id,
                 friend_code: r.friend_code,
                 display_name: r.display_name,
@@ -653,7 +664,7 @@ impl FriendsClient {
                 request_id: r.request_id,
                 unread: r.unread,
                 avatar,
-                online: r.online && r.status == FriendStatus::Accepted,
+                online,
                 nickname: r.nickname.filter(|_| r.status == FriendStatus::Accepted),
             });
         }

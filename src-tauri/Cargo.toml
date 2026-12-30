@@ -29,7 +29,8 @@ ts-rs.workspace = true
 # Yalnızca masaüstü: telefonda tek pencere ve kendi kendini güncelleme yok
 # (Android güncellemesi yeni APK ile gelir).
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-tauri-plugin-single-instance = "2.5.2"
+tauri-plugin-deep-link = "2.6.3"
+tauri-plugin-single-instance = { version = "2.5.2", features = ["deep-link"] }
 tauri-plugin-updater = "2"
 
 [lints]

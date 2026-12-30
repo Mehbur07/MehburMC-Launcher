@@ -42,6 +42,7 @@ const friend = (over: Partial<Friend> = {}): Friend => ({
   unread: 0,
   avatar: null,
   online: false,
+  activity: null,
   ...over,
 });
 

@@ -16,6 +16,9 @@ const MAX_TEXT: u64 = 512 * 1024;
 const MAX_ICON: u64 = 256 * 1024;
 const MAX_ICON_SIDE: u32 = 512;
 const MAX_FIELD_CHARS: usize = 80;
+/// Bundled jars looked into, and the largest one read.
+const MAX_NESTED: usize = 200;
+const MAX_NESTED_JAR: u64 = 32 * 1024 * 1024;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LocalMeta {
@@ -266,6 +269,139 @@ pub fn read_light(path: &Path) -> Option<LocalMeta> {
     read_with(path, false)
 }
 
+/// How a mod relates to others, for crash fixes (K115).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ModLinks {
+    pub id: String,
+    pub name: Option<String>,
+    /// Other ids this jar stands in for (Fabric `provides`).
+    pub provides: Vec<String>,
+    /// Ids it cannot run without.
+    pub requires: Vec<String>,
+}
+
+/// Ids, provided ids and hard dependencies of a mod jar.
+pub fn read_links(path: &Path) -> Option<ModLinks> {
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(path).ok()?).ok()?;
+    links(&mut |name| read_text(&mut zip, name)).or_else(|| {
+        let m = from_mcmod_info(&mut zip, false)?;
+        Some(ModLinks {
+            id: m.id?,
+            name: m.name,
+            ..Default::default()
+        })
+    })
+}
+
+/// Links from whichever descriptor `read` finds.
+fn links(read: &mut dyn FnMut(&str) -> Option<String>) -> Option<ModLinks> {
+    if let Some(v) = read("fabric.mod.json").and_then(|t| lenient_json(&t)) {
+        return Some(ModLinks {
+            id: v["id"].as_str().and_then(clean)?,
+            name: v["name"].as_str().and_then(clean),
+            provides: ids(&v["provides"]),
+            requires: v["depends"]
+                .as_object()
+                .map(|m| m.keys().filter_map(|k| clean(k)).collect())
+                .unwrap_or_default(),
+        });
+    }
+    if let Some(v) = read("quilt.mod.json").and_then(|t| lenient_json(&t)) {
+        let ql = &v["quilt_loader"];
+        return Some(ModLinks {
+            id: ql["id"].as_str().and_then(clean)?,
+            name: ql["metadata"]["name"].as_str().and_then(clean),
+            provides: ids(&ql["provides"]),
+            requires: ids(&ql["depends"]),
+        });
+    }
+    toml_links(&read("META-INF/neoforge.mods.toml").or_else(|| read("META-INF/mods.toml"))?)
+}
+
+/// Whether installing this jar brings the mod `id`: the jar itself, an id it
+/// provides, or a jar bundled inside it (Fabric API's modules, Forge jar-in-jar).
+pub fn brings_mod(path: &Path, id: &str) -> bool {
+    let fits =
+        |l: Option<ModLinks>| l.is_some_and(|l| l.id == id || l.provides.iter().any(|p| p == id));
+    if fits(read_links(path)) {
+        return true;
+    }
+    let Some(mut zip) = std::fs::File::open(path)
+        .ok()
+        .and_then(|f| zip::ZipArchive::new(f).ok())
+    else {
+        return false;
+    };
+    let nested: Vec<String> = zip
+        .file_names()
+        .filter_map(|n| Some(n.ok()?.into_owned()))
+        .filter(|n| n.starts_with("META-INF/jars/") || n.starts_with("META-INF/jarjar/"))
+        .filter(|n| n.ends_with(".jar"))
+        .take(MAX_NESTED)
+        .collect();
+    nested.iter().any(|name| {
+        let Some(mut inner) = read_entry(&mut zip, name, MAX_NESTED_JAR)
+            .and_then(|b| zip::ZipArchive::new(std::io::Cursor::new(b)).ok())
+        else {
+            return false;
+        };
+        fits(links(&mut |file| {
+            let f = inner.by_name(file).ok()?;
+            let mut text = Vec::new();
+            f.take(MAX_TEXT).read_to_end(&mut text).ok()?;
+            Some(String::from_utf8_lossy(&text).into_owned())
+        }))
+    })
+}
+
+/// `["a", {"id": "b"}, {"id": "c", "optional": true}]` → `a`, `b`.
+fn ids(v: &Value) -> Vec<String> {
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .filter(|x| x["optional"] != true)
+        .filter_map(|x| x.as_str().or_else(|| x["id"].as_str()))
+        // Quilt ids may carry a maven group (`org.x:mod`).
+        .filter_map(|s| clean(s.rsplit(':').next().unwrap_or(s)))
+        .collect()
+}
+
+/// First mod of a `mods.toml` with every mandatory dependency in the file.
+fn toml_links(text: &str) -> Option<ModLinks> {
+    let mut out = ModLinks::default();
+    // Current `[[dependencies.*]]` table: its id and whether it is needed.
+    let mut dep: Option<(Option<String>, bool)> = None;
+    let mut in_mods = false;
+    for line in text.lines().map(str::trim).chain(["["]) {
+        if line.starts_with('[') {
+            if let Some((Some(id), true)) = dep.take() {
+                out.requires.push(id);
+            }
+            in_mods = line == "[[mods]]" && out.id.is_empty();
+            if line.starts_with("[[dependencies") {
+                dep = Some((None, true));
+            }
+        } else if let Some((id, needed)) = &mut dep {
+            if let Some(v) = toml_value(line, "modId") {
+                *id = clean(&v);
+            } else if let Some(v) = toml_value(line, "type") {
+                *needed = v.eq_ignore_ascii_case("required");
+            } else if let Some((k, v)) = line.split_once('=')
+                && k.trim() == "mandatory"
+            {
+                *needed = v.trim().starts_with("true");
+            }
+        } else if in_mods {
+            if let Some(v) = toml_value(line, "modId") {
+                out.id = clean(&v)?;
+            } else if let Some(v) = toml_value(line, "displayName") {
+                out.name = clean(&v);
+            }
+        }
+    }
+    (!out.id.is_empty()).then_some(out)
+}
+
 fn read_with(path: &Path, icons: bool) -> Option<LocalMeta> {
     let file = std::fs::File::open(path).ok()?;
     let mut zip = zip::ZipArchive::new(file).ok()?;
@@ -277,13 +413,13 @@ fn read_with(path: &Path, icons: bool) -> Option<LocalMeta> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::io::Write;
 
     use super::*;
     use crate::skin::image::tests::png;
 
-    fn jar(dir: &Path, name: &str, files: &[(&str, &[u8])]) -> std::path::PathBuf {
+    pub(crate) fn jar(dir: &Path, name: &str, files: &[(&str, &[u8])]) -> std::path::PathBuf {
         let p = dir.join(name);
         let mut z = zip::ZipWriter::new(std::fs::File::create(&p).unwrap());
         for (n, b) in files {
@@ -378,6 +514,63 @@ lines \\\" q\", \"url\": \"http://x\"
         assert_eq!(m.name.as_deref(), Some("Just Enough Items"));
         assert_eq!(m.version.as_deref(), Some("19.21.0.247"));
         assert!(m.icon.is_some());
+    }
+
+    #[test]
+    fn links_between_mods() {
+        let d = tempfile::tempdir().unwrap();
+        let links = |file: &str, body: &str| {
+            read_links(&jar(d.path(), "l.jar", &[(file, body.as_bytes())])).unwrap()
+        };
+        let l = links(
+            "fabric.mod.json",
+            r#"{"id":"iris","name":"Iris","provides":["oculus"],"depends":{"sodium":"*","minecraft":"1.20.1"}}"#,
+        );
+        assert_eq!((l.id.as_str(), l.name.as_deref()), ("iris", Some("Iris")));
+        assert_eq!(l.provides, ["oculus"]);
+        assert_eq!(l.requires, ["minecraft", "sodium"]);
+
+        let l = links(
+            "quilt.mod.json",
+            r#"{"quilt_loader":{"id":"q","depends":["org.x:qsl",{"id":"a"},{"id":"b","optional":true}]}}"#,
+        );
+        assert_eq!(l.requires, ["qsl", "a"]);
+
+        let l = links(
+            "META-INF/mods.toml",
+            "[[mods]]\nmodId=\"create\"\ndisplayName=\"Create\"\n\
+             [[dependencies.create]]\nmodId=\"flywheel\"\nmandatory=true\n\
+             [[dependencies.create]]\nmodId=\"jei\"\nmandatory = false\n\
+             [[dependencies.create]]\nmodId=\"ponder\"\ntype=\"required\"\n\
+             [[dependencies.create]]\nmodId=\"curios\"\ntype=\"optional\"\n",
+        );
+        assert_eq!(
+            (l.id.as_str(), l.name.as_deref()),
+            ("create", Some("Create"))
+        );
+        assert_eq!(l.requires, ["flywheel", "ponder"]);
+    }
+
+    #[test]
+    fn mods_bundled_inside_a_jar() {
+        let d = tempfile::tempdir().unwrap();
+        let inner = jar(
+            d.path(),
+            "inner.jar",
+            &[(
+                "META-INF/mods.toml",
+                b"[[mods]]\nmodId=\"kotlinforforge\"\n",
+            )],
+        );
+        let inner = std::fs::read(inner).unwrap();
+        let outer = jar(
+            d.path(),
+            "outer.jar",
+            &[("META-INF/jarjar/kff.jar", &inner), ("other/x.jar", &inner)],
+        );
+        assert!(brings_mod(&outer, "kotlinforforge"));
+        assert!(!brings_mod(&outer, "kotlin"));
+        assert!(!brings_mod(&d.path().join("none.jar"), "x"));
     }
 
     #[test]
