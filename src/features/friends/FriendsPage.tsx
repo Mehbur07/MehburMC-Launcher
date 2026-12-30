@@ -5,6 +5,7 @@ import {
   MessageCircle,
   Package,
   Pencil,
+  Play,
   ShieldCheck,
   UserMinus,
   UserPlus,
@@ -26,9 +27,11 @@ import {
 } from "../../components/ui";
 import type { ErrorPayload } from "../../lib/ipc/bindings/ErrorPayload";
 import type { Friend } from "../../lib/ipc/bindings/Friend";
+import type { FriendActivity } from "../../lib/ipc/bindings/FriendActivity";
 import { friendName, useFriends } from "../../stores/friends";
 import { FriendCallButton } from "../calls/CallButtons";
 import { ChatView, ErrorText } from "./ChatView";
+import { ActivityLine, JoinFriendDialog } from "./FriendActivity";
 import { FriendMods } from "./FriendMods";
 import { GroupList, GroupPanel, NicknameDialog } from "./Groups";
 import { MyShares } from "./MyShares";
@@ -210,6 +213,11 @@ export function FriendsPage() {
   const group = useFriends((s) => s.groups.find((g) => g.id === s.groupWith) ?? null);
   const [tab, setTab] = useState<"chat" | "mods">("chat");
   const [naming, setNaming] = useState(false);
+  /** Friend and address as they were when "Join" was pressed. */
+  const [joining, setJoining] = useState<{
+    friend: Friend;
+    activity: FriendActivity & { server: string };
+  } | null>(null);
   const [confirm, setConfirm] = useState<"remove" | "block" | "disable" | null>(null);
 
   useEffect(() => {
@@ -222,6 +230,7 @@ export function FriendsPage() {
     .sort((a, b) => Number(b.online) - Number(a.online));
   const blocked = friends.filter((f) => f.status === "blocked");
   const current = accepted.find((f) => f.id === chatWith) ?? null;
+  const playing = current?.activity ?? null;
 
   if (enabled === null) {
     return <p className="mt-24 text-center text-sm text-muted">{t("common.loading")}</p>;
@@ -272,7 +281,10 @@ export function FriendsPage() {
                         online={f.online}
                         dot="sm"
                       />
-                      <span className="min-w-0 flex-1 truncate font-semibold">{friendName(f)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{friendName(f)}</span>
+                        {f.activity && <ActivityLine activity={f.activity} />}
+                      </span>
                       {f.unread > 0 && (
                         <span className="rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent">
                           {f.unread}
@@ -329,6 +341,22 @@ export function FriendsPage() {
                       </span>
                     )}
                     <span className="font-mono text-xs text-muted">{current.friendCode}</span>
+                    {playing && <ActivityLine activity={playing} />}
+                    {playing?.server && (
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        onClick={() =>
+                          setJoining({
+                            friend: current,
+                            activity: { ...playing, server: playing.server! },
+                          })
+                        }
+                      >
+                        <Play size={13} />
+                        {t("friends.activity.join")}
+                      </Button>
+                    )}
                     <FriendCallButton friendId={current.id} />
                     <IconButton
                       label={t("friends.nickname.edit")}
@@ -411,6 +439,7 @@ export function FriendsPage() {
         }}
         onClose={() => setConfirm(null)}
       />
+      {joining && <JoinFriendDialog {...joining} onClose={() => setJoining(null)} />}
       {naming && current && (
         <NicknameDialog key={current.id} friend={current} onClose={() => setNaming(false)} />
       )}

@@ -126,6 +126,31 @@ export function SettingsPage() {
         </Section>
       )}
 
+      {!(auth?.localAccount ?? false) && (
+        <Section title={t("nav.friends")}>
+          <Row label={t("settings.shareActivity")} hint={t("settings.shareActivityHint")}>
+            <Toggle
+              checked={settings.shareActivity}
+              // Turning it back on later must not share the server again unasked.
+              onChange={(v) =>
+                void update(
+                  v ? { shareActivity: true } : { shareActivity: false, shareServer: false },
+                )
+              }
+              label={t("settings.shareActivity")}
+            />
+          </Row>
+          <Row label={t("settings.shareServer")} hint={t("settings.shareServerHint")}>
+            <Toggle
+              checked={settings.shareActivity && settings.shareServer}
+              disabled={!settings.shareActivity}
+              onChange={(v) => void update({ shareServer: v })}
+              label={t("settings.shareServer")}
+            />
+          </Row>
+        </Section>
+      )}
+
       <Section title={t("settings.dataFolder")}>
         <DataFolderSection />
       </Section>

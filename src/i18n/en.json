@@ -76,7 +76,7 @@
     "moveDataFolder": "Move data folder",
     "about": "About",
     "version": "Version {{version}}",
-    "telemetry": "No telemetry: MehburMC Launcher sends no usage data.",
+    "telemetry": "No telemetry: MehburMC Launcher collects no usage statistics.",
     "game": "Game",
     "launchBehavior": "When the game starts",
     "launchBehaviorHint": "With \"Close\", the launcher quits once the game reaches the main menu; the game keeps running (play time is not recorded for that session). With \"Close, reopen after the game\", the window closes, the launcher waits in the background and opens again by itself when the game exits (play time is recorded). In a voice call the launcher only minimizes.",
@@ -122,7 +122,11 @@
     "autoBackup": "Back up worlds automatically",
     "autoBackupHint": "Worlds changed since their last backup are backed up before the game starts (up to 2 GB each).",
     "backupKeep": "Automatic backups to keep",
-    "backupKeepHint": "Per world. A new one replaces the oldest; backups you make yourself always stay."
+    "backupKeepHint": "Per world. A new one replaces the oldest; backups you make yourself always stay.",
+    "shareActivity": "Show what I play",
+    "shareActivityHint": "While a game runs, your friends see its Minecraft version and mod loader. Your profile name and mods stay hidden.",
+    "shareServer": "Show which server I am on",
+    "shareServerHint": "Your friends see the server's address and can come along with \"Join\". Addresses in your home (local) network are never shared. If the server runs at your home, the address may be your internet address (IP)."
   },
   "startup": {
     "title": "The launcher could not start",
@@ -1132,7 +1136,7 @@
   "friends": {
     "consentTitle": "Turn on Friends",
     "consentBody": "To chat with friends and share mods, the launcher creates an anonymous identity for you on the MehburMC server (Supabase). No e-mail or password needed.",
-    "consentStored": "Stored on the server: your friend code, display name and profile photo (your selected account's name and photo, or its skin head), friendships, messages and the mod lists/files you share. While the launcher is open, your friends see you online.",
+    "consentStored": "Stored on the server: your friend code, display name and profile photo (your selected account's name and photo, or its skin head), friendships, messages and the mod lists/files you share. While the launcher is open, your friends see you online. While you play, your friends also see which version you play; you can turn this off in Settings.",
     "consentPrivate": "Only you and the person you talk to can read your messages; only your friends can see your mod lists.",
     "consentDelete": "\"Turn off friends and delete my data\" removes your friends data (profile, photo, friendships, messages, shared files) from the server at any time. Your account names stay reserved; deleting an account frees its name.",
     "enable": "Agree and turn on",
@@ -1235,6 +1239,17 @@
       "leaveTitle": "Leave {{name}}?",
       "leaveBody": "You will no longer see this group's messages. If you own it, the longest-standing member takes over; if you are the last one, the group is deleted.",
       "chatLabel": "{{name}} group chat"
+    },
+    "activity": {
+      "playing": "Playing Minecraft {{game}}",
+      "join": "Join",
+      "joinTitle": "Join {{name}}?",
+      "joinConfirm": "Start game and connect",
+      "address": "Server to connect to",
+      "trust": "This address comes from your friend. If you do not know the server, ask them first.",
+      "profile": "With which profile?",
+      "versionDiffers": "Your friend plays {{theirs}}, this profile is {{mine}}. The server may not accept this version.",
+      "loaderDiffers": "Your friend plays {{theirs}}, this profile is {{mine}}. If the server needs mods, you may not get in."
     }
   },
   "support": {

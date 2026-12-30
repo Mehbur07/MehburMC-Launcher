@@ -90,6 +90,10 @@ pub struct Settings {
     pub auto_backup: bool,
     /// Automatic backups kept per world.
     pub backup_keep: u32,
+    /// Friends see the version and loader being played (K116).
+    pub share_activity: bool,
+    /// Friends also see the server; needs `share_activity`.
+    pub share_server: bool,
 }
 
 impl Default for Settings {
@@ -110,6 +114,8 @@ impl Default for Settings {
             voice_hide_ip: true,
             auto_backup: true,
             backup_keep: 3,
+            share_activity: true,
+            share_server: false,
         }
     }
 }
@@ -315,6 +321,8 @@ mod tests {
         // Settings from before K86 hide the IP in calls by default.
         assert!(s.voice_hide_ip);
         assert_eq!(s.voice_input_device, None);
+        // Settings from before K116 never share the server by themselves.
+        assert!(s.share_activity && !s.share_server);
     }
 
     #[test]

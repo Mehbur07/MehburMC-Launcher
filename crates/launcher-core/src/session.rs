@@ -19,6 +19,7 @@ use crate::error::{CoreError, Result};
 use crate::events::{CoreEvent, EventSink};
 use crate::events::{Progress, Stage};
 use crate::friends::FriendsClient;
+use crate::friends::activity::ActivityTracker;
 use crate::friends::share::{FriendInstallResult, SharedList};
 use crate::instance::backups;
 use crate::instance::files::Folder;
@@ -81,6 +82,8 @@ pub struct Launcher {
     pub servers: ServerStore,
     pub tasks: Arc<TaskRegistry>,
     pub running: Running,
+    /// Running games and what friends may see of them (K116).
+    pub activity: Arc<ActivityTracker>,
     /// One world backup or restore at a time.
     backup_io: std::sync::Mutex<()>,
     /// Accounts whose name another MehburMC user reserved first (K67).
@@ -105,6 +108,7 @@ impl Launcher {
             skins: SkinStore::new(paths),
             tasks,
             running: Running::default(),
+            activity: Default::default(),
             backup_io: Default::default(),
             name_conflicts: Default::default(),
         }))
@@ -229,6 +233,7 @@ impl Launcher {
                 }
                 this.tasks.set_status(&tid, TaskStatus::Playing);
                 hooks.game_started(&inst);
+                let playing = this.activity.begin(&inst.mc_version, inst.loader.kind);
                 // "Close on launch": the launcher quits while the game runs,
                 // so the game must not write into launcher-owned pipes.
                 let output_file = (settings.launch_behavior == LaunchBehavior::Close)
@@ -238,6 +243,7 @@ impl Launcher {
                     process::RunHooks {
                         on_ready: Some(Box::new(move || h.game_ready(&i))),
                         output_file: output_file.clone(),
+                        on_line: Some(playing.reader()),
                     }
                 };
                 let mut exit = process::run_with(
@@ -268,6 +274,7 @@ impl Launcher {
                     )
                     .await;
                 }
+                drop(playing);
                 if let Ok(e) = &exit {
                     let secs = e.duration.as_secs();
                     if let Err(err) = this.instances.record_session(&inst.id, secs) {

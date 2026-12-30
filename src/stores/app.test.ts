@@ -28,6 +28,8 @@ const settings: Settings = {
   checkUpdates: true,
   autoBackup: true,
   backupKeep: 3,
+  shareActivity: true,
+  shareServer: false,
 };
 
 const boot: Bootstrap = {

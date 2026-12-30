@@ -257,6 +257,8 @@ bilgisayara taşımak için **Profiller → İçe aktar**.
     kapalıyken launcher'ı yeniden çalıştırırsan pencere hemen geri gelir.
 - **Sesli sohbet**: mikrofon seçimi, mikrofon testi (konuşunca çubuk hareket eder) ve
   **IP adresimi gizle** (bkz. Arkadaşlar → Sesli sohbet).
+- **Arkadaşlar**: **Ne oynadığımı göster** ve **Hangi sunucuda olduğumu göster** şalterleri
+  (bkz. Arkadaşlar → Ne oynuyor).
 - **Veri klasörü**: konum, klasörü aç, taşı (aşağıda).
 - **Gelişmiş**: hata ayıklama günlüğü.
 - **Hakkında**: sürüm, otomatik güncelleme denetimi.
@@ -342,6 +344,12 @@ açışta neyin saklandığını anlatan bir onay ekranı çıkar.
   fotoğrafının sağ altında **neon lime bir daire** yanar ve listenin en üstünde dururlar. Senin
   aktif hesabının fotoğrafında da daire, arkadaşlarına çevrimiçi göründüğünü gösterir.
   Launcher'ı kapatınca (ya da internet gidince en geç ~1,5 dakikada) çevrimdışı görünürsün.
+- **Ne oynuyor:** arkadaşın oyundayken adının altında Minecraft sürümü ve mod yükleyicisi yazar.
+  Sunucusunu da paylaşıyorsa adresi görünür ve sohbetin üstünde **Yanına git** çıkar: adresi kontrol
+  et, profilini seç (sürüm ya da mod yükleyicisi farklıysa uyarı yazar) ve **Oyunu aç ve bağlan**.
+  Kendi paylaştığını **Ayarlar → Arkadaşlar**'dan seçersin: oyun bilgisi açık, sunucu adresi kapalı
+  başlar. Ev ağındaki (yerel) adresler hiç paylaşılmaz. Oyun, sunucudan ayrıldığını her zaman haber
+  vermez; adres bazen sen başka yere girene ya da oyunu kapatana kadar görünür kalabilir.
 - **Sil / engelle:** sohbetin üstündeki simgelerle. Engellenen kişi sana mesaj ve istek
   gönderemez; engeli listedeki **Engeli kaldır** ile açabilirsin.
 - **Kapatma:** **Arkadaşları kapat ve verilerimi sil** hesabını, mesajlarını, arkadaşlıklarını
@@ -349,7 +357,8 @@ açışta neyin saklandığını anlatan bir onay ekranı çıkar.
 
 Saklanan veriler: arkadaş kodun, görünen adın (seçili hesabının adı), mesajların, grupların ve
 grup mesajların, verdiğin takma adlar, kısa süreli arama kayıtları (kim kimi aradı; arama bittikten
-bir gün sonra silinir) ve paylaştığın mod listeleri/dosyaları. Bunları yalnızca sen
+bir gün sonra silinir), oyundayken ne oynadığın (yalnız son durum) ve paylaştığın mod
+listeleri/dosyaları. Bunları yalnızca sen
 ve arkadaşların (grup mesajlarını grubun üyeleri, takma adları yalnızca sen) görebilir. Arkadaşlar internet
 gerektirir; bağlantı yoksa sayfada "çevrimdışı" yazar, launcher'ın geri kalanı etkilenmez.
 

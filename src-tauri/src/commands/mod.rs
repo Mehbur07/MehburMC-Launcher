@@ -80,6 +80,10 @@ pub fn save_settings(state: State<'_, AppState>, settings: Settings) -> CmdResul
     let paths = state.usable_paths()?;
     settings.save(paths)?;
     tracing::info!("settings saved");
+    if let Some(l) = &state.launcher {
+        l.activity
+            .set_sharing(settings.share_activity, settings.share_server);
+    }
     *state.settings.lock().expect("settings lock") = settings.clone();
     Ok(settings)
 }
