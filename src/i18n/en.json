@@ -118,7 +118,11 @@
       "stopTest": "Stop",
       "hideIp": "Hide my IP address",
       "hideIpHint": "Audio goes through the Cloudflare relay so people in the call cannot see your IP address. Off: audio goes direct (slightly lower latency), but others can see your IP address."
-    }
+    },
+    "autoBackup": "Back up worlds automatically",
+    "autoBackupHint": "Worlds changed since their last backup are backed up before the game starts (up to 2 GB each).",
+    "backupKeep": "Automatic backups to keep",
+    "backupKeepHint": "Per world. A new one replaces the oldest; backups you make yourself always stay."
   },
   "startup": {
     "title": "The launcher could not start",
@@ -336,7 +340,7 @@
     "drag": "Drag to reorder",
     "playTime": "Play time",
     "deleteTitle": "Delete instance?",
-    "deleteBody": "\"{{name}}\" will be deleted permanently, including its worlds and mods.",
+    "deleteBody": "\"{{name}}\" will be deleted permanently, including its worlds, world backups and mods.",
     "importModpack": "Import modpack"
   },
   "instance": {
@@ -403,7 +407,6 @@
       "mods": "No mods",
       "resourcePacks": "No resource packs",
       "shaderPacks": "No shader packs",
-      "saves": "No worlds yet",
       "screenshots": "No screenshots",
       "logs": "No log files"
     },
@@ -411,8 +414,55 @@
     "screenshotsHint": "Press F2 in game to take a screenshot.",
     "enabled": "Enabled",
     "deleteTitle": "Delete?",
-    "deleteBody": "\"{{name}}\" will be deleted permanently.",
-    "deleteWorld": "The world \"{{name}}\" will be deleted permanently. This cannot be undone."
+    "deleteBody": "\"{{name}}\" will be deleted permanently."
+  },
+  "worlds": {
+    "count": "{{count}} worlds",
+    "empty": "No worlds yet",
+    "autoOn": "Changed worlds are backed up automatically before the game starts.",
+    "autoOff": "Automatic backups are turned off in Settings. Only manual backups are made.",
+    "playing": "This instance is in use. Close the game first to back up or restore a world.",
+    "gone": "Deleted",
+    "tooBig": "No automatic backup",
+    "tooBigHint": "Worlds over 2 GB are not backed up automatically so the game does not take long to start. Use \"Back up\" to do it yourself.",
+    "backup": "Back up",
+    "backupNamed": "Back up: {{name}}",
+    "deleteNamed": "Delete world: {{name}}",
+    "backups": "Backups ({{count}})",
+    "noBackups": "No backups",
+    "kind": {
+      "auto": "Automatic",
+      "manual": "Manual",
+      "beforeRestore": "Before a restore"
+    },
+    "restore": "Restore",
+    "deleteBackup": "Delete backup",
+    "backingUp": "Backing up…",
+    "restoring": "Restoring…",
+    "deleting": "Deleting…",
+    "backedUp": "\"{{name}}\" is backed up.",
+    "restored": "\"{{name}}\" is restored.",
+    "deleted": "\"{{name}}\" is deleted.",
+    "deletedWithBackup": "\"{{name}}\" is deleted. Its backup stays in this list.",
+    "backupDeleted": "Backup deleted.",
+    "backupFirst": "Back up before deleting ({{size}})",
+    "deleteForever": "This world has no backups. Once deleted, it cannot be recovered.",
+    "deleteKeepsOld": "Older backups stay, but anything you did since the last one is lost.",
+    "confirm": {
+      "deleteWorld": {
+        "title": "Delete this world?",
+        "body": "The world \"{{name}}\" will be deleted."
+      },
+      "restore": {
+        "title": "Restore this backup?",
+        "body": "\"{{name}}\" goes back to how it was on {{date}}. The current world is backed up first, so you can return to it.",
+        "bodyGone": "\"{{name}}\" comes back as it was on {{date}}."
+      },
+      "deleteBackup": {
+        "title": "Delete this backup?",
+        "body": "The backup of \"{{name}}\" from {{date}} will be deleted permanently."
+      }
+    }
   },
   "logs": {
     "crash": "Crash"
@@ -463,6 +513,7 @@
     "natives": "Natives",
     "assets": "Assets",
     "java": "Java",
+    "backup": "Backing up worlds",
     "launching": "Launching",
     "content": "Content"
   },

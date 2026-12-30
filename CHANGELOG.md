@@ -3,6 +3,14 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler
 [SemVer](https://semver.org/lang/tr/) izler.
 
+## [Unreleased]
+
+### Eklendi
+- **Dünya yedekleme:** oyun açılmadan önce değişen dünyalar kendiliğinden yedeklenir. Profilin
+  **Dünyalar** sekmesinden elle yedek alabilir, bozulan ya da silinen bir dünyayı **Geri yükle** ile
+  kurtarabilirsin. Dünya silerken önce yedeklemek ister misin diye sorulur. Kaç yedek saklanacağı
+  Ayarlar → Oyun'dan seçilir.
+
 ## [0.37.0] — 2026-12-27
 
 ### Değişti

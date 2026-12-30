@@ -32,6 +32,8 @@ import type { GroupMessage } from "./bindings/GroupMessage";
 import type { CrashInfo } from "./bindings/CrashInfo";
 import type { ErrorPayload } from "./bindings/ErrorPayload";
 import type { FileEntry } from "./bindings/FileEntry";
+import type { WorldBackup } from "./bindings/WorldBackup";
+import type { WorldEntry } from "./bindings/WorldEntry";
 import type { Friend } from "./bindings/Friend";
 import type { FriendInstallResult } from "./bindings/FriendInstallResult";
 import type { FriendsStatus } from "./bindings/FriendsStatus";
@@ -155,6 +157,14 @@ export const ipc = {
     invoke<FileEntry>("toggle_instance_file", { id, folder, name }),
   deleteInstanceFile: (id: string, folder: Folder, name: string) =>
     invoke<void>("delete_instance_file", { id, folder, name }),
+  /** Worlds with their backups (K114). */
+  listWorlds: (id: string) => invoke<WorldEntry[]>("list_worlds", { id }),
+  backupWorld: (id: string, world: string) => invoke<WorldBackup>("backup_world", { id, world }),
+  restoreWorld: (id: string, backup: string) => invoke<void>("restore_world", { id, backup }),
+  /** Deletes a world; if the backup asked for fails, the world stays. */
+  deleteWorld: (id: string, world: string, backupFirst: boolean) =>
+    invoke<void>("delete_world", { id, world, backupFirst }),
+  deleteBackup: (id: string, backup: string) => invoke<void>("delete_backup", { id, backup }),
   readInstanceLog: (id: string, folder: Folder, name: string) =>
     invoke<string>("read_instance_log", { id, folder, name }),
 

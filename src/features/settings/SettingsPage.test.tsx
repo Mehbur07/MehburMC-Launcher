@@ -32,6 +32,8 @@ const settings: Settings = {
   defaultMemoryMb: 4096,
   launchBehavior: "minimize",
   checkUpdates: true,
+  autoBackup: true,
+  backupKeep: 3,
 };
 
 describe("SettingsPage", () => {
@@ -145,6 +147,16 @@ describe("SettingsPage", () => {
     expect(
       ipcMock.saveSettings.mock.calls.some(([s]) => (s as Settings).downloadConcurrency === 99),
     ).toBe(false);
+  });
+
+  it("saves the world backup settings", async () => {
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole("switch", { name: "Back up worlds automatically" }));
+    await vi.waitFor(() => expect(saved()?.autoBackup).toBe(false));
+    fireEvent.change(screen.getByLabelText("Automatic backups to keep"), {
+      target: { value: "5" },
+    });
+    await vi.waitFor(() => expect(saved()?.backupKeep).toBe(5));
   });
 
   it("toggles update checks and checks on demand", async () => {

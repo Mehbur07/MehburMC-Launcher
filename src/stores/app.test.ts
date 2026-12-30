@@ -26,6 +26,8 @@ const settings: Settings = {
   defaultMemoryMb: 4096,
   launchBehavior: "minimize",
   checkUpdates: true,
+  autoBackup: true,
+  backupKeep: 3,
 };
 
 const boot: Bootstrap = {

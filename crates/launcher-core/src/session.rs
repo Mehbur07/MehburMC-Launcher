@@ -19,6 +19,7 @@ use crate::events::{CoreEvent, EventSink};
 use crate::events::{Progress, Stage};
 use crate::friends::FriendsClient;
 use crate::friends::share::{FriendInstallResult, SharedList};
+use crate::instance::backups;
 use crate::instance::files::Folder;
 use crate::instance::{Instance, InstancePatch, InstanceStore, LoaderSpec, Running, split_args};
 use crate::launch::process::GameExit;
@@ -79,6 +80,8 @@ pub struct Launcher {
     pub servers: ServerStore,
     pub tasks: Arc<TaskRegistry>,
     pub running: Running,
+    /// One world backup or restore at a time.
+    backup_io: std::sync::Mutex<()>,
     /// Accounts whose name another MehburMC user reserved first (K67).
     name_conflicts: std::sync::Mutex<std::collections::HashSet<String>>,
 }
@@ -101,6 +104,7 @@ impl Launcher {
             skins: SkinStore::new(paths),
             tasks,
             running: Running::default(),
+            backup_io: Default::default(),
             name_conflicts: Default::default(),
         }))
     }
@@ -177,11 +181,20 @@ impl Launcher {
             demo,
         };
 
+        // Another account already plays this instance: its worlds are in use.
+        let backup = (mode == StartMode::Play
+            && settings.auto_backup
+            && self.running.holders(&inst.id) == 1)
+            .then_some(settings.backup_keep);
+
         let this = self.clone();
         let tid = task_id.clone();
         tokio::spawn(async move {
             let _claim = claim;
             let result: Result<()> = async {
+                if let Some(keep) = backup {
+                    this.backup_worlds(&inst.id, keep, &tid, &cancel).await?;
+                }
                 let installed = loader::ensure_installed(
                     &this.ctx,
                     &inst.mc_version,
@@ -289,6 +302,73 @@ impl Launcher {
             this.tasks.finish(&tid, &result);
         });
         Ok(task_id)
+    }
+
+    /// Backs up the changed worlds before the game starts (K114). Problems
+    /// are only logged; cancelling the task cancels this too.
+    async fn backup_worlds(
+        self: &Arc<Self>,
+        instance_id: &str,
+        keep: u32,
+        task: &str,
+        cancel: &CancellationToken,
+    ) -> Result<()> {
+        let progress = Progress::new(self.ctx.events.clone(), task, Stage::Backup);
+        let (this, id, token) = (self.clone(), instance_id.to_owned(), cancel.clone());
+        let done = tokio::task::spawn_blocking(move || {
+            backups::auto(&this.instances, &id, keep, &progress, &token)
+        })
+        .await;
+        match done {
+            Ok(Err(CoreError::Cancelled)) => Err(CoreError::Cancelled),
+            Ok(Err(e)) => {
+                tracing::warn!(error = %e.detail(), "automatic world backup failed");
+                Ok(())
+            }
+            Ok(Ok(_)) => Ok(()),
+            Err(e) => {
+                tracing::warn!(error = %e, "automatic world backup stopped");
+                Ok(())
+            }
+        }
+    }
+
+    /// Worlds of an instance with their backups.
+    pub fn worlds(&self, id: &str) -> Result<Vec<backups::WorldEntry>> {
+        // Tidying up an interrupted restore must not race with a running one.
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::list(&self.instances, id)
+    }
+
+    /// Backs up one world now. The instance is reserved meanwhile: a game
+    /// writing to the world would leave a broken backup.
+    pub fn backup_world(&self, id: &str, world: &str) -> Result<backups::WorldBackup> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::create(&self.instances, &inst.id, world)
+    }
+
+    /// Puts a backup back in place (the current world is backed up first).
+    pub fn restore_world(&self, id: &str, backup: &str, keep: u32) -> Result<()> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::restore(&self.instances, &inst.id, backup, keep)
+    }
+
+    /// Deletes a world, by default after backing it up.
+    pub fn delete_world(&self, id: &str, world: &str, backup_first: bool) -> Result<()> {
+        let inst = self.instances.get(id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::delete_world(&self.instances, &inst.id, world, backup_first)
+    }
+
+    pub fn delete_backup(&self, id: &str, backup: &str) -> Result<()> {
+        // A restore may be reading this very file.
+        let _io = self.backup_io.lock().expect("backup lock");
+        backups::delete(&self.instances, id, backup)
     }
 
     /// Hands the account's offline skin to CustomSkinLoader, if installed.

@@ -86,6 +86,10 @@ pub struct Settings {
     pub voice_input_device: Option<String>,
     /// Send call audio through the TURN relay so others never see our IP (K86).
     pub voice_hide_ip: bool,
+    /// Back up changed worlds before the game starts (K114).
+    pub auto_backup: bool,
+    /// Automatic backups kept per world.
+    pub backup_keep: u32,
 }
 
 impl Default for Settings {
@@ -104,11 +108,14 @@ impl Default for Settings {
             curseforge_api_key: None,
             voice_input_device: None,
             voice_hide_ip: true,
+            auto_backup: true,
+            backup_keep: 3,
         }
     }
 }
 
 pub const DOWNLOAD_CONCURRENCY_RANGE: std::ops::RangeInclusive<u32> = 1..=32;
+pub const BACKUP_KEEP_RANGE: std::ops::RangeInclusive<u32> = 1..=10;
 pub const MEMORY_MB_RANGE: std::ops::RangeInclusive<u32> = 512..=65536;
 
 impl Settings {
@@ -153,6 +160,9 @@ impl Settings {
         if !MEMORY_MB_RANGE.contains(&self.default_memory_mb) {
             return Err(CoreError::InvalidSetting("defaultMemoryMb".into()));
         }
+        if !BACKUP_KEEP_RANGE.contains(&self.backup_keep) {
+            return Err(CoreError::InvalidSetting("backupKeep".into()));
+        }
         if self
             .accent_color
             .as_deref()
@@ -188,6 +198,9 @@ impl Settings {
         self.default_memory_mb = self
             .default_memory_mb
             .clamp(*MEMORY_MB_RANGE.start(), *MEMORY_MB_RANGE.end());
+        self.backup_keep = self
+            .backup_keep
+            .clamp(*BACKUP_KEEP_RANGE.start(), *BACKUP_KEEP_RANGE.end());
         // A bad hand-edited color must not block saving other settings.
         self.accent_color = self.accent_color.take().filter(|c| is_hex_color(c));
     }
