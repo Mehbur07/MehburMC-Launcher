@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ipcMock = vi.hoisted(() => ({
@@ -18,6 +18,7 @@ const ipcMock = vi.hoisted(() => ({
   groupMessages: vi.fn(),
   groupMarkRead: vi.fn(),
   groupSend: vi.fn(),
+  joinServer: vi.fn(),
 }));
 vi.mock("../../lib/ipc", async (orig) => ({
   ...(await orig<typeof import("../../lib/ipc")>()),
@@ -30,6 +31,7 @@ import type { ChatGroup } from "../../lib/ipc/bindings/ChatGroup";
 import type { Friend } from "../../lib/ipc/bindings/Friend";
 import { useFriends } from "../../stores/friends";
 import { useInstances } from "../../stores/instances";
+import { instance } from "../../test/fixtures";
 import { FriendsPage } from "./FriendsPage";
 
 const profile = { id: "me", friendCode: "MEHBUR-MEME", displayName: "Ben" };
@@ -44,6 +46,7 @@ const ali: Friend = {
   unread: 2,
   avatar: null,
   online: false,
+  activity: null,
 };
 const team: ChatGroup = {
   id: 5,
@@ -166,6 +169,61 @@ describe("FriendsPage", () => {
       .filter((t) => t.includes("Ali") || t.includes("Zeynep"));
     expect(names[0]).toContain("Zeynep");
     expect(screen.getAllByRole("img", { name: "Online" })).toHaveLength(1);
+  });
+
+  const playing = (server: string | null): Friend => ({
+    ...ali,
+    online: true,
+    activity: { mcVersion: "1.21.1", loader: "fabric", server },
+  });
+
+  it("shows what a friend plays, and Join only with a shared server", async () => {
+    ipcMock.friendsStatus.mockResolvedValue({ enabled: true, profile });
+    ipcMock.friendsList.mockResolvedValue([playing(null)]);
+    ipcMock.chatMessages.mockResolvedValue([]);
+    render(<FriendsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ali/ }));
+    await waitFor(() =>
+      expect(screen.getAllByText("Playing Minecraft 1.21.1 · Fabric")).toHaveLength(2),
+    );
+    expect(screen.queryByRole("button", { name: "Join" })).not.toBeInTheDocument();
+  });
+
+  it("joins a friend's server only after confirming the address", async () => {
+    ipcMock.friendsStatus.mockResolvedValue({ enabled: true, profile });
+    ipcMock.friendsList.mockResolvedValue([playing("play.example.org")]);
+    ipcMock.chatMessages.mockResolvedValue([]);
+    ipcMock.joinServer.mockResolvedValue("task-1");
+    useInstances.setState({
+      instances: [
+        instance({ id: "old", name: "Old", mcVersion: "1.20.1" }),
+        instance({ id: "van", name: "Plain", mcVersion: "1.21.1", loader: { kind: "vanilla" } }),
+        instance({ id: "same", name: "Same", mcVersion: "1.21.1" }),
+      ],
+    });
+    render(<FriendsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ali/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Join" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("play.example.org")).toBeInTheDocument();
+    expect(ipcMock.joinServer).not.toHaveBeenCalled();
+
+    // The matching profile is preselected; others explain the difference.
+    const profileSelect = within(dialog).getByRole("combobox");
+    expect(profileSelect).toHaveValue("same");
+    expect(within(dialog).queryByRole("status")).not.toBeInTheDocument();
+    fireEvent.change(profileSelect, { target: { value: "van" } });
+    expect(within(dialog).getByRole("status")).toHaveTextContent(/needs mods/);
+    fireEvent.change(profileSelect, { target: { value: "old" } });
+    expect(within(dialog).getByRole("status")).toHaveTextContent(
+      /plays 1\.21\.1 · Fabric, this profile is 1\.20\.1 · Fabric/,
+    );
+
+    // A refresh in the background does not swap the confirmed address.
+    act(() => useFriends.setState({ friends: [playing("other.example.org")] }));
+    expect(within(dialog).getByText("play.example.org")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /Start game and connect/ }));
+    await waitFor(() => expect(ipcMock.joinServer).toHaveBeenCalledWith("old", "play.example.org"));
   });
 
   it("sets a private nickname and keeps the real name visible", async () => {

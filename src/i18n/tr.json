@@ -76,7 +76,7 @@
     "moveDataFolder": "Veri klasörünü taşı",
     "about": "Hakkında",
     "version": "Sürüm {{version}}",
-    "telemetry": "Telemetri yok: MehburMC Launcher hiçbir kullanım verisi göndermez.",
+    "telemetry": "Telemetri yok: MehburMC Launcher kullanım istatistiği toplamaz.",
     "game": "Oyun",
     "launchBehavior": "Oyun açılınca",
     "launchBehaviorHint": "\"Kapat\" seçiliyse launcher, oyun ana menüye gelince kapanır; oyun çalışmaya devam eder (oynama süresi o oturum için kaydedilmez). \"Kapat, oyun kapanınca aç\" seçiliyse pencere kapanır, launcher arka planda bekler ve oyun kapanınca kendiliğinden açılır (oynama süresi kaydedilir). Sesli aramadaysan launcher kapanmaz, küçülür.",
@@ -122,7 +122,11 @@
     "autoBackup": "Dünyaları otomatik yedekle",
     "autoBackupHint": "Oyun açılmadan önce, son yedekten beri değişen dünyalar yedeklenir (2 GB'a kadar olanlar).",
     "backupKeep": "Saklanacak otomatik yedek",
-    "backupKeepHint": "Dünya başına. Yenisi alınınca en eskisi silinir; elle aldığın yedekler hep durur."
+    "backupKeepHint": "Dünya başına. Yenisi alınınca en eskisi silinir; elle aldığın yedekler hep durur.",
+    "shareActivity": "Ne oynadığımı göster",
+    "shareActivityHint": "Oyun açıkken arkadaşların Minecraft sürümünü ve mod yükleyicini görür. Profilinin adı ve modların görünmez.",
+    "shareServer": "Hangi sunucuda olduğumu göster",
+    "shareServerHint": "Arkadaşların sunucunun adresini görür ve \"Yanına git\" ile gelebilir. Ev ağındaki (yerel) adresler hiç paylaşılmaz. Sunucu kendi evindeyse adres, internet adresin (IP) olabilir."
   },
   "startup": {
     "title": "Launcher başlatılamadı",
@@ -1132,7 +1136,7 @@
   "friends": {
     "consentTitle": "Arkadaşlar özelliğini aç",
     "consentBody": "Arkadaşlarınla mesajlaşmak ve modlarını paylaşmak için launcher MehburMC sunucusunda (Supabase) senin için anonim bir kimlik oluşturur. E-posta veya şifre gerekmez.",
-    "consentStored": "Sunucuda saklananlar: arkadaş kodun, görünen adın ve profil fotoğrafın (seçili hesabının adı ve fotoğrafı, yoksa skin kafası), arkadaşlıkların, mesajların ve paylaştığın mod listeleri/dosyaları. Launcher açıkken arkadaşların seni çevrimiçi görür.",
+    "consentStored": "Sunucuda saklananlar: arkadaş kodun, görünen adın ve profil fotoğrafın (seçili hesabının adı ve fotoğrafı, yoksa skin kafası), arkadaşlıkların, mesajların ve paylaştığın mod listeleri/dosyaları. Launcher açıkken arkadaşların seni çevrimiçi görür. Oyun oynarken arkadaşların hangi sürümü oynadığını da görür; bunu Ayarlar'dan kapatabilirsin.",
     "consentPrivate": "Mesajlarını yalnızca sen ve konuştuğun kişi görebilir; mod listelerini yalnızca arkadaşların görür.",
     "consentDelete": "İstediğin an \"Arkadaşları kapat ve verilerimi sil\" ile arkadaş verilerin (profilin, fotoğrafın, arkadaşlıkların, mesajların, paylaştığın dosyalar) sunucudan silinir. Hesap adların ayrılmış kalır; hesabı silince adı da serbest kalır.",
     "enable": "Kabul et ve aç",
@@ -1235,6 +1239,17 @@
       "leaveTitle": "{{name}} grubundan ayrılınsın mı?",
       "leaveBody": "Bu grubun mesajlarını artık görmezsin. Kurucuysan grup en eski üyeye geçer; son üyeysen grup silinir.",
       "chatLabel": "{{name}} grup sohbeti"
+    },
+    "activity": {
+      "playing": "Minecraft {{game}} oynuyor",
+      "join": "Yanına git",
+      "joinTitle": "{{name}} yanına gidilsin mi?",
+      "joinConfirm": "Oyunu aç ve bağlan",
+      "address": "Bağlanılacak sunucu",
+      "trust": "Bu adres arkadaşından geldi. Tanımadığın bir sunucuysa önce ona sor.",
+      "profile": "Hangi profille?",
+      "versionDiffers": "Arkadaşın {{theirs}} oynuyor, bu profil {{mine}}. Sunucu bu sürümü kabul etmeyebilir.",
+      "loaderDiffers": "Arkadaşın {{theirs}} oynuyor, bu profil {{mine}}. Sunucu mod istiyorsa giremeyebilirsin."
     }
   },
   "support": {

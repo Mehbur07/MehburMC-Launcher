@@ -1,6 +1,6 @@
 # Gizlilik Politikası — MehburMC Launcher
 
-Son güncelleme: 21 Ekim 2026
+Son güncelleme: 30 Aralık 2026
 
 MehburMC Launcher, Minecraft Java Edition'ı başlatmak için ücretsiz bir masaüstü uygulamasıdır.
 Bu sayfa, launcher'ın hangi verileri nerede tuttuğunu anlatır. Reklam yoktur, veriler satılmaz
@@ -28,9 +28,27 @@ E-posta ya da Google hesabıyla giriş yaparsan aşağıdakiler [Supabase](https
 | Oyun hesabı adların | Aynı adın iki kişide olmaması için |
 | Arkadaş kodun, görünen adın, profil fotoğrafın, son görülme zamanın | Arkadaşlar özelliği (açarsan) |
 | Arkadaşlıkların, mesajların, sohbet grupların ve grup mesajların, arkadaşlarına verdiğin takma adlar (yalnızca sen görürsün) | Arkadaşlar özelliği |
+| Şu an oynadığın Minecraft sürümü ve mod yükleyicin; ayrıca **yalnızca sen açarsan** bağlı olduğun sunucunun adresi | Arkadaşlarının ne oynadığını görmesi (bkz. 2.1) |
 | Sesli aramalar: kim kimi ne zaman aradı (arama bittikten bir gün sonra silinir) ve bağlantıyı kurmak için gereken teknik bilgiler (teslim edilince, en geç 2 dakikada silinir). **Ses kaydedilmez ve sunucumuzdan geçmez** | Sesli sohbet |
 | Paylaştığın skin/pelerinler, yüklediğin modlar ve bunların güvenlik tarama sonuçları, bildirimler | Topluluk ve MehburMC Kütüphanesi |
 | Yönetici rütbeleri, yasaklar ve yönetici işlem kayıtları | Kuralların uygulanması |
+
+### 2.1 Arkadaşlarının ne oynadığını görmesi
+
+Arkadaşlar özelliği açıksa, oyun çalışırken bu bilgi sunucuya gönderilir ve yalnızca **kabul ettiğin
+arkadaşların** görür:
+
+- **Ne oynadığımı göster** (Ayarlar → Arkadaşlar, açık başlar): Minecraft sürümü ve mod yükleyici.
+  Profilinin adı, modların ve dünyaların gönderilmez.
+- **Hangi sunucuda olduğumu göster** (kapalı başlar): bağlandığın sunucunun adresi. Launcher bunu oyunun
+  günlüğündeki bağlantı satırından okur; sohbet satırlarına bakmaz, günlüğü bir yere göndermez.
+  Ev ağındaki (yerel) adresler hiç gönderilmez. Sunucu kendi evindeyse ve ona internet adresinle (IP)
+  bağlanıyorsan arkadaşların bu adresi görür.
+
+Yalnız **son durum** tutulur, geçmiş tutulmaz. Oyun kapanınca ya da şalteri kapatınca kayıt silinir.
+Launcher beklenmedik biçimde kapanırsa kayıt 90 saniye sonra kimseye gösterilmez ve sonraki temizlikte
+silinir. Oyun, sunucudan kendi isteğinle ayrıldığını günlüğe her zaman yazmaz; o zaman adres, sen başka
+bir sunucuya ya da dünyaya girene veya oyunu kapatana kadar görünebilir.
 
 Yöneticiler, kuralları uygulamak için hesap adlarını, arkadaş kodlarını, katılma ve son görülme
 tarihlerini görebilir; **e-posta adreslerini göremez**.
@@ -66,7 +84,10 @@ MehburMC Launcher is a free desktop launcher for Minecraft Java Edition. Game fi
 and skins stay on your computer. If you sign in with email or Google, your email (and, with Google,
 your name and profile picture link), game account names, and — only for features you use — your
 friend code, profile photo, last-seen time, friendships, messages, shared skins and uploaded mods are
-stored on our [Supabase](https://supabase.com) server. Passwords are handled only by Supabase (hashed);
+stored on our [Supabase](https://supabase.com) server. While a game runs, accepted friends can see its
+Minecraft version and mod loader (on by default) and, only if you turn it on, the address of the server
+you are on; both can be switched off in Settings → Friends. Only the current state is kept, no history,
+and local network addresses are never sent. Passwords are handled only by Supabase (hashed);
 with Google sign-in the launcher never sees your password. Admins can see names and friend codes but
 not emails. Offline accounts send nothing to our server. We do not sell or share data and show no ads.
 To delete your data use "Friends → Turn off friends and delete my data", withdraw your shares, or

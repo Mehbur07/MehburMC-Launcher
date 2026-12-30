@@ -12,6 +12,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
   Ayarlar → Oyun'dan seçilir.
 - **Çökünce tek tıkla düzeltme:** oyun bir mod yüzünden çökerse çöküş penceresinde **Eksik modu kur**
   ve **Sorunlu modu kapat** düğmeleri çıkar, ardından **Tekrar oyna** ile devam edersin.
+- **Arkadaşın ne oynuyor:** Arkadaşlar sayfasında oyundaki arkadaşının hangi sürümü oynadığı yazar.
+  Sunucusunu da paylaşıyorsa **Yanına git** ile seçtiğin profille aynı sunucuya bağlanabilirsin.
+  Ayarlar → Arkadaşlar'da iki şalter var: oyun bilgisi açık, sunucu adresi kapalı başlar.
 
 ## [0.37.0] — 2026-12-27
 

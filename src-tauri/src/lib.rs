@@ -61,6 +61,10 @@ pub fn run() {
                 let names = launcher.clone();
                 tauri::async_runtime::spawn(async move { names.sync_account_names().await });
                 tauri::async_runtime::spawn(friends::heartbeat_loop(launcher.clone()));
+                let playing = launcher.clone();
+                tauri::async_runtime::spawn(async move {
+                    playing.friends.activity_loop(&playing.activity).await
+                });
                 tauri::async_runtime::spawn(calls::poll_loop(app.handle().clone(), launcher));
             }
             app.manage(app_state);

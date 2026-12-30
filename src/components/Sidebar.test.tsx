@@ -95,6 +95,7 @@ describe("Sidebar", () => {
           unread: 3,
           avatar: null,
           online: false,
+          activity: null,
         },
       ],
     });

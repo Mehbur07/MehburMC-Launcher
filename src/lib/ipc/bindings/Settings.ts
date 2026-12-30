@@ -39,4 +39,12 @@ autoBackup: boolean,
 /**
  * Automatic backups kept per world.
  */
-backupKeep: number, };
+backupKeep: number, 
+/**
+ * Friends see the version and loader being played (K116).
+ */
+shareActivity: boolean, 
+/**
+ * Friends also see the server; needs `share_activity`.
+ */
+shareServer: boolean, };
