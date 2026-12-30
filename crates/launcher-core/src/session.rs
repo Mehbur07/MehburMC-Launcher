@@ -9,6 +9,7 @@ use crate::auth::avatar::{self, AvatarStore};
 use crate::auth::store::AccountStore;
 use crate::content::install::{self, InstallRequest, InstallResult, PerformanceModsResult};
 use crate::content::installed::{self, InstalledItem};
+use crate::content::missing::{self, MissingModResult};
 use crate::content::modpack::{self, ImportResult, PackKind};
 use crate::content::transfer::{self, TransferResult};
 use crate::content::{modrinth, shaders};
@@ -435,6 +436,26 @@ impl Launcher {
             &self.ctx,
             &inst,
             &dir,
+            &install::quiet_progress(),
+            &CancellationToken::new(),
+        )
+        .await
+    }
+
+    /// Installs the mod a crash reported as missing (K115).
+    pub async fn install_missing_mod(
+        &self,
+        instance_id: &str,
+        mod_id: &str,
+    ) -> Result<MissingModResult> {
+        let inst = self.instances.get(instance_id)?;
+        let _claim = self.running.try_claim(&inst)?;
+        let dir = self.instances.dir(&inst.id)?;
+        missing::install(
+            &self.ctx,
+            &inst,
+            &dir,
+            mod_id,
             &install::quiet_progress(),
             &CancellationToken::new(),
         )

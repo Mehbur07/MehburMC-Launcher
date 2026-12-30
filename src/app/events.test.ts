@@ -70,6 +70,7 @@ describe("connectEvents", () => {
         crashReport: null,
         hsErr: null,
         logFile: null,
+        fixes: { missing: [], suspects: [] },
       },
     });
     expect(useCrash.getState().info?.diagnoses[0]?.kind).toBe("outOfMemory");

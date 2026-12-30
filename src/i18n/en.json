@@ -1088,6 +1088,24 @@
         "title": "Corrupt file",
         "hint": "A jar/zip file looks damaged. Use \"Repair\" to verify game files; if it is a mod, download it again."
       }
+    },
+    "quick": {
+      "title": "Quick fix",
+      "missing": "{{id}} is missing",
+      "neededBy": "{{name}} needs this mod.",
+      "isOff": "It is in the instance but turned off.",
+      "install": "Install missing mod",
+      "installing": "Finding and installing…",
+      "working": "Wait…",
+      "enable": "Turn mod on",
+      "disable": "Turn off this mod",
+      "breaks": "Without it these mods will not work either: {{names}}. You would have to turn them off too.",
+      "installed": "{{name}} installed ({{files}}).",
+      "present": "{{name}} is already installed.",
+      "enabled": "{{name}} is on.",
+      "disabled": "{{name}} is off. It is not deleted; you can turn it back on any time.",
+      "undo": "Undo",
+      "playAgain": "Play again"
     }
   },
   "update": {

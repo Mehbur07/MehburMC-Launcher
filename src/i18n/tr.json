@@ -1088,6 +1088,24 @@
         "title": "Bozuk dosya",
         "hint": "Bir jar/zip dosyası bozuk görünüyor. \"Onar\" ile oyun dosyalarını doğrula; sorun bir moddaysa onu yeniden indir."
       }
+    },
+    "quick": {
+      "title": "Hızlı düzeltme",
+      "missing": "{{id}} eksik",
+      "neededBy": "{{name}} bu modu istiyor.",
+      "isOff": "Mod profilde duruyor ama kapalı.",
+      "install": "Eksik modu kur",
+      "installing": "Aranıyor ve kuruluyor…",
+      "working": "Bekle…",
+      "enable": "Modu aç",
+      "disable": "Sorunlu modu kapat",
+      "breaks": "Bunu kapatırsan şu modlar da çalışmaz: {{names}}. Onları da kapatman gerekir.",
+      "installed": "{{name}} kuruldu ({{files}}).",
+      "present": "{{name}} zaten kurulu.",
+      "enabled": "{{name}} açıldı.",
+      "disabled": "{{name}} kapatıldı. Silinmedi, istediğin zaman geri açabilirsin.",
+      "undo": "Geri al",
+      "playAgain": "Tekrar oyna"
     }
   },
   "update": {

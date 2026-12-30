@@ -79,6 +79,7 @@
     "allow-project-versions",
     "allow-install-content",
     "allow-install-performance-mods",
+    "allow-install-missing-mod",
     "allow-scan-content",
     "allow-update-content",
     "allow-transfer-mods",

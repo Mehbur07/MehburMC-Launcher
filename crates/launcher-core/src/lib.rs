@@ -8,6 +8,7 @@ pub mod assets;
 pub mod auth;
 pub mod content;
 pub mod crash;
+pub mod crash_fix;
 pub mod ctx;
 pub mod datamove;
 pub mod error;
