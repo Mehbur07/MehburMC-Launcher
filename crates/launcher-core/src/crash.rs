@@ -357,6 +357,18 @@ pub struct Inputs<'a> {
     pub started: SystemTime,
 }
 
+// [12:00:01] [Render thread/INFO]: [System] [CHAT] …   ve kendi dünyanda
+// [12:00:01] [Server thread/INFO]: [Not Secure] <Ali> …
+static CHAT: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?m)^(?:\[[^\n]*?\]:? ?(?:\[(?:System|Not Secure)\] )?)?(?:\[CHAT\]|<[\w ]+> )[^\n]*$")
+});
+
+/// Drops chat lines: anyone on the server can write there, so they are no
+/// evidence of what went wrong.
+fn without_chat(text: &str) -> std::borrow::Cow<'_, str> {
+    CHAT.replace_all(text, "")
+}
+
 /// Collects every source and diagnoses the crash.
 pub fn analyze(instance_id: &str, instance_name: &str, i: Inputs<'_>) -> CrashInfo {
     let report = i.crash_report.and_then(read_tail);
@@ -369,13 +381,15 @@ pub fn analyze(instance_id: &str, instance_name: &str, i: Inputs<'_>) -> CrashIn
         .is_ok_and(|t| t >= i.started)
         .then_some(log_file);
     let log_text = log_file.as_deref().and_then(read_tail);
+    let log_text = log_text.as_deref().map(without_chat);
+    let output = without_chat(i.output);
 
     let mut all = String::new();
     for part in [
         report.as_deref(),
         hs_text.as_deref(),
         log_text.as_deref(),
-        Some(i.output),
+        Some(&*output),
     ]
     .into_iter()
     .flatten()
@@ -402,7 +416,7 @@ pub fn analyze(instance_id: &str, instance_name: &str, i: Inputs<'_>) -> CrashIn
         diagnoses,
         summary: summary(
             report.as_deref(),
-            &format!("{}\n{}", log_text.as_deref().unwrap_or(""), i.output),
+            &format!("{}\n{output}", log_text.as_deref().unwrap_or("")),
         ),
         crash_report: i.crash_report.map(|p| p.display().to_string()),
         hs_err: hs_err.map(|p| p.display().to_string()),
@@ -419,6 +433,7 @@ pub fn analyze_file(
     mods_dir: &Path,
 ) -> CrashInfo {
     let text = read_tail(path).unwrap_or_default();
+    let text = without_chat(&text);
     let diagnoses = diagnose(&text);
     CrashInfo {
         instance_id: instance_id.to_owned(),
@@ -551,6 +566,25 @@ mod tests {
             summary(None, "boot\njava.lang.IllegalStateException: first\nmore\nCaused by: java.io.IOException: disk").as_deref(),
             Some("java.io.IOException: disk")
         );
+    }
+
+    #[test]
+    fn chat_is_not_evidence() {
+        let tmp = tempfile::tempdir().unwrap();
+        let info = analyze(
+            "i",
+            "I",
+            Inputs {
+                game_dir: tmp.path(),
+                exit_code: Some(1),
+                crash_report: None,
+                output: "[12:00:01] [Render thread/INFO]: [CHAT] <Ali> java.lang.OutOfMemoryError: Java heap space\n\
+                         [12:00:02] [Server thread/INFO]: [Not Secure] <Ali> Mixin apply for mod iris failed\n",
+                started: SystemTime::now(),
+            },
+        );
+        assert_eq!(info.diagnoses, []);
+        assert_eq!(info.summary, None);
     }
 
     #[test]
