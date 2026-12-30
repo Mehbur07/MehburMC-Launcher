@@ -1,8 +1,11 @@
 //! Çökme penceresindeki tek tıkla düzeltmeler (K115): hangi mod eksik, hangi
 //! mod sorun çıkarıyor? Kimlikler oyunun çıktısından okunur, ama öneri
 //! yalnızca profilin `mods` klasöründeki gerçek dosyalarla eşleşirse çıkar.
+//! Çıktıya başkaları da yazabilir (sohbet), bu yüzden eksik mod ancak kurulu
+//! ve açık bir jar'ın kendi tanımı onu gerçekten istiyorsa önerilir.
 //! Burada hiçbir şey değiştirilmez; düğmeye basmak oyuncuya kalır.
 
+use std::collections::HashSet;
 use std::path::Path;
 use std::sync::LazyLock;
 use std::time::SystemTime;
@@ -152,12 +155,12 @@ pub fn find(text: &str, diagnoses: &[Diagnosis], mods: &Path) -> CrashFixes {
     let text = COLOR.replace_all(text, "");
     let jars = jars(mods);
     CrashFixes {
-        missing: missing(&text, &jars),
+        missing: missing(&text, &jars, mods),
         suspects: suspects(&text, diagnoses, &jars),
     }
 }
 
-fn missing(text: &str, jars: &[Jar]) -> Vec<MissingMod> {
+fn missing(text: &str, jars: &[Jar], mods: &Path) -> Vec<MissingMod> {
     let mut found: Vec<(String, Option<String>)> = Vec::new();
     for c in FABRIC_MISSING.captures_iter(text) {
         if let Some(id) = c.get(2).or(c.get(3)) {
@@ -175,12 +178,22 @@ fn missing(text: &str, jars: &[Jar]) -> Vec<MissingMod> {
             found.push((c[2].into(), Some(c[1].into())));
         }
     }
+    if found.is_empty() {
+        return Vec::new();
+    }
+    // Metne güvenilmez: açık bir mod (ya da içindeki jar) onu istemeli.
+    let wanted: HashSet<String> = jars
+        .iter()
+        .filter(|j| j.enabled)
+        .flat_map(|j| metadata::all_requires(&mods.join(&j.file)))
+        .collect();
     let mut out: Vec<MissingMod> = Vec::new();
     for (id, by) in found {
         if NOT_MODS.contains(&id.as_str())
             || out.iter().any(|m| m.id == id)
             // Bu arada kurulmuş (eski bir rapora bakılıyor olabilir).
             || jars.iter().any(|j| j.enabled && j.is(&id))
+            || !wanted.contains(&id)
         {
             continue;
         }
@@ -189,8 +202,10 @@ fn missing(text: &str, jars: &[Jar]) -> Vec<MissingMod> {
             disabled_file: jars.iter().find(|j| j.is(&id)).map(|j| j.file.clone()),
             id,
         });
+        if out.len() == MAX_EACH {
+            break;
+        }
     }
-    out.truncate(MAX_EACH);
     out
 }
 
@@ -291,8 +306,22 @@ mod tests {
     #[test]
     fn missing_fabric_mods() {
         let d = tempfile::tempdir().unwrap();
-        fabric(d.path(), "iris.jar", "iris", "Iris", "");
+        fabric(d.path(), "iris.jar", "iris", "Iris", r#""sodium":"*""#);
         fabric(d.path(), "sodium.jar.disabled", "sodium", "Sodium", "");
+        fabric(
+            d.path(),
+            "extra.jar",
+            "sodium-extra",
+            "Sodium Extra",
+            r#""fabric-api":"*""#,
+        );
+        fabric(
+            d.path(),
+            "x.jar",
+            "x",
+            "X",
+            r#""cloth-config":"*","qsl":"*""#,
+        );
         let log = "\t - Mod 'Sodium Extra' (sodium-extra) 0.5.1 requires any version of 'fabric-api', which is missing!\n\
                    \t - Mod 'Iris' (iris) 1.7 requires any version between 0.5 (inclusive) and 0.6 (exclusive) of sodium, which is missing!\n\
                    \t - Mod 'X' (x) 1 requires version 2 or later of mod 'Cloth Config' (cloth-config), which is missing!\n\
@@ -331,9 +360,66 @@ mod tests {
         );
     }
 
+    /// Sohbete yazan bir yabancı kurulacak modu seçemesin.
+    #[test]
+    fn chat_cannot_pick_the_mod_to_install() {
+        let d = tempfile::tempdir().unwrap();
+        fabric(d.path(), "iris.jar", "iris", "Iris", r#""sodium":"*""#);
+        for line in [
+            "[12:00:01] [Render thread/INFO]: [CHAT] <Ali> Mod 'Iris' (iris) 1 requires any version of evil-mod, which is missing!",
+            "[12:00:01] [Render thread/INFO]: [System] [CHAT] x requires any version of evil-mod, which is missing!",
+            "[12:00:01] [Server thread/INFO]: <Ali> x requires any version of evil-mod, which is missing!",
+            "\t - Mod 'Iris' (iris) 1 requires any version of evil-mod, which is missing!",
+            "Mod ID: 'evil-mod', Requested by: 'iris', Expected range: '[1,)', Actual version: '[MISSING]'",
+            "Mod iris requires evil-mod 1 or above\nCurrently, evil-mod is not installed",
+        ] {
+            let text = format!("{line}\njava.lang.OutOfMemoryError: Java heap space\n");
+            assert_eq!(run(&text, d.path()).missing, [], "{line}");
+        }
+    }
+
+    /// İsteyen mod başka bir jar'ın içinde gelmiş olabilir.
+    #[test]
+    fn a_bundled_mod_can_need_the_missing_one() {
+        let d = tempfile::tempdir().unwrap();
+        let inner = tempfile::tempdir().unwrap();
+        fabric(
+            inner.path(),
+            "in.jar",
+            "inner",
+            "Inner",
+            r#""cloth-config":"*""#,
+        );
+        let bytes = std::fs::read(inner.path().join("in.jar")).unwrap();
+        jar(
+            d.path(),
+            "outer.jar",
+            &[
+                ("fabric.mod.json", br#"{"id":"outer","name":"Outer"}"#),
+                ("META-INF/jars/in.jar", &bytes),
+            ],
+        );
+        let m = run(
+            "\t - Mod 'Inner' (inner) 1 requires any version of cloth-config, which is missing!\n",
+            d.path(),
+        )
+        .missing;
+        assert_eq!(m[0].id, "cloth-config");
+    }
+
     #[test]
     fn missing_forge_and_neoforge_mods() {
         let d = tempfile::tempdir().unwrap();
+        for (file, id, needs) in [
+            ("a.jar", "mowziesmobs", "geckolib"),
+            ("b.jar", "artifacts", "curios"),
+            ("c.jar", "sophisticatedstorage", "sophisticatedcore"),
+        ] {
+            let toml = format!(
+                "[[mods]]\nmodId=\"{id}\"\n[[dependencies.{id}]]\nmodId=\"{needs}\"\nmandatory=true\n"
+            );
+            jar(d.path(), file, &[("META-INF/mods.toml", toml.as_bytes())]);
+        }
         let m = run(
             "Missing or unsupported mandatory dependencies:\n\
              \tMod ID: 'geckolib', Requested by: 'mowziesmobs', Expected range: '[4.2,)', Actual version: '[MISSING]'\n\
