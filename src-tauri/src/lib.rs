@@ -132,6 +132,7 @@ pub fn run() {
             content::project_versions,
             content::install_content,
             content::install_performance_mods,
+            content::install_missing_mod,
             content::scan_content,
             content::update_content,
             content::transfer_mods,

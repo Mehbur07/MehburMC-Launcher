@@ -96,6 +96,14 @@ Oyun beklenmedik şekilde kapanırsa bir **çöküş penceresi** açılır. Laun
 oyun logunu ve Java'nın hata dosyasını inceleyip olası nedeni ve çözümü gösterir (ör. "bellek
 yetmedi → RAM'i artır", "eksik bağımlılık → Fabric API'yi kur", "ekran kartı sürücüsü").
 Pencereden doğrudan profil ayarlarına, mod listesine veya **Onar**'a gidebilirsin.
+
+**Hızlı düzeltme:** launcher sorunu bir moda bağlayabildiyse pencerede düğmeler çıkar:
+- **Eksik modu kur:** eksik modu Modrinth'te arar, dosyanın gerçekten o mod olduğunu kontrol eder ve
+  gerekli diğer modlarla birlikte kurar. Mod profilde kapalı duruyorsa **Modu aç** yazar.
+- **Sorunlu modu kapat:** modu silmez, yalnız kapatır; **Geri al** ile hemen açabilirsin. Başka modlar
+  ona ihtiyaç duyuyorsa önce uyarır.
+- Sonra **Tekrar oyna**'ya bas. Launcher sen düğmeye basmadan hiçbir modu değiştirmez.
+
 Eski crash raporları için: profil ayrıntıları → **Loglar** → rapor → **Analiz et**.
 
 ## 5. Mod, resource pack, shader ve modpack

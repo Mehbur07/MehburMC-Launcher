@@ -69,6 +69,8 @@ pub struct CrashInfo {
     pub crash_report: Option<String>,
     pub hs_err: Option<String>,
     pub log_file: Option<String>,
+    /// One-click fixes that fit the instance's mods right now (K115).
+    pub fixes: crate::crash_fix::CrashFixes,
 }
 
 fn re(p: &str) -> Regex {
@@ -382,6 +384,7 @@ pub fn analyze(instance_id: &str, instance_name: &str, i: Inputs<'_>) -> CrashIn
         all.push('\n');
     }
     let mut diagnoses = diagnose(&all);
+    let fixes = crate::crash_fix::find(&all, &diagnoses, &i.game_dir.join("mods"));
     // Windows NTSTATUS codes (negative) without any other clue: native crash.
     if diagnoses.is_empty()
         && let Some(c) = i.exit_code
@@ -404,17 +407,25 @@ pub fn analyze(instance_id: &str, instance_name: &str, i: Inputs<'_>) -> CrashIn
         crash_report: i.crash_report.map(|p| p.display().to_string()),
         hs_err: hs_err.map(|p| p.display().to_string()),
         log_file: log_file.map(|p| p.display().to_string()),
+        fixes,
     }
 }
 
 /// Analyses an existing crash report (Logs tab).
-pub fn analyze_file(instance_id: &str, instance_name: &str, path: &Path) -> CrashInfo {
+pub fn analyze_file(
+    instance_id: &str,
+    instance_name: &str,
+    path: &Path,
+    mods_dir: &Path,
+) -> CrashInfo {
     let text = read_tail(path).unwrap_or_default();
+    let diagnoses = diagnose(&text);
     CrashInfo {
         instance_id: instance_id.to_owned(),
         instance_name: instance_name.to_owned(),
         exit_code: None,
-        diagnoses: diagnose(&text),
+        fixes: crate::crash_fix::find(&text, &diagnoses, mods_dir),
+        diagnoses,
         summary: summary(Some(&text), &text),
         crash_report: Some(path.display().to_string()),
         hs_err: None,

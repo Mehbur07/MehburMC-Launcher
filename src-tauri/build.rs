@@ -66,6 +66,7 @@ const COMMANDS: &[&str] = &[
     "project_versions",
     "install_content",
     "install_performance_mods",
+    "install_missing_mod",
     "scan_content",
     "update_content",
     "transfer_mods",

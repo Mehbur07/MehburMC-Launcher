@@ -43,7 +43,8 @@ pub async fn analyze_crash_report(
         if !path.is_file() {
             return Err(CoreError::io(&path, std::io::ErrorKind::NotFound.into()));
         }
-        Ok(crash::analyze_file(&inst.id, &inst.name, &path))
+        let mods = files::folder_path(&l.instances, &id, Folder::Mods)?;
+        Ok(crash::analyze_file(&inst.id, &inst.name, &path, &mods))
     })
     .await
 }

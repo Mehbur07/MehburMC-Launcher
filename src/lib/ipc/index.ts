@@ -31,6 +31,7 @@ import type { ChatMessage } from "./bindings/ChatMessage";
 import type { GroupMessage } from "./bindings/GroupMessage";
 import type { CrashInfo } from "./bindings/CrashInfo";
 import type { ErrorPayload } from "./bindings/ErrorPayload";
+import type { MissingModResult } from "./bindings/MissingModResult";
 import type { FileEntry } from "./bindings/FileEntry";
 import type { WorldBackup } from "./bindings/WorldBackup";
 import type { WorldEntry } from "./bindings/WorldEntry";
@@ -175,6 +176,9 @@ export const ipc = {
   /** ModernFix + FerriteCore (K111); her biri ayrı denenir. */
   installPerformanceMods: (id: string) =>
     invoke<PerformanceModsResult>("install_performance_mods", { id }),
+  /** Finds, checks and installs the mod a crash reported as missing (K115). */
+  installMissingMod: (id: string, modId: string) =>
+    invoke<MissingModResult>("install_missing_mod", { id, modId }),
 
   searchModrinth: (query: SearchQuery) => invoke<SearchPage>("search_modrinth", { query }),
   projectVersions: (project: string, projectType: ProjectType, instanceId?: string) =>
