@@ -321,8 +321,22 @@ fn links(read: &mut dyn FnMut(&str) -> Option<String>) -> Option<ModLinks> {
 /// Whether installing this jar brings the mod `id`: the jar itself, an id it
 /// provides, or a jar bundled inside it (Fabric API's modules, Forge jar-in-jar).
 pub fn brings_mod(path: &Path, id: &str) -> bool {
-    let fits =
-        |l: Option<ModLinks>| l.is_some_and(|l| l.id == id || l.provides.iter().any(|p| p == id));
+    any_links(path, |l| l.id == id || l.provides.iter().any(|p| p == id))
+}
+
+/// Every id this jar, or a jar bundled inside it, cannot run without.
+pub fn all_requires(path: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    any_links(path, |l| {
+        out.extend_from_slice(&l.requires);
+        false
+    });
+    out
+}
+
+/// Tests the jar's own links, then those of the jars bundled inside it.
+fn any_links(path: &Path, mut test: impl FnMut(&ModLinks) -> bool) -> bool {
+    let mut fits = |l: Option<ModLinks>| l.is_some_and(|l| test(&l));
     if fits(read_links(path)) {
         return true;
     }
