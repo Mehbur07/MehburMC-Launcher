@@ -3,6 +3,12 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler
 [SemVer](https://semver.org/lang/tr/) izler.
 
+## [Unreleased]
+
+### Güvenlik
+- Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
+  kapatılmış sürüme güncellendi.
+
 ## [0.37.0] — 2026-12-27
 
 ### Değişti
