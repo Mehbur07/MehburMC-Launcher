@@ -11,6 +11,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
   kurtarabilirsin. Dünya silerken önce yedeklemek ister misin diye sorulur. Kaç yedek saklanacağı
   Ayarlar → Oyun'dan seçilir.
 
+### Güvenlik
+- Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
+  kapatılmış sürüme güncellendi.
+
 ## [0.37.0] — 2026-12-27
 
 ### Değişti
