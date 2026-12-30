@@ -13,6 +13,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 - **Çökünce tek tıkla düzeltme:** oyun bir mod yüzünden çökerse çöküş penceresinde **Eksik modu kur**
   ve **Sorunlu modu kapat** düğmeleri çıkar, ardından **Tekrar oyna** ile devam edersin.
 
+### Güvenlik
+- Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
+  kapatılmış sürüme güncellendi.
+
 ## [0.37.0] — 2026-12-27
 
 ### Değişti
