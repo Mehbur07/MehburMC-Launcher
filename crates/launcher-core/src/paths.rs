@@ -5,7 +5,7 @@
 //! ```text
 //! <base>/MehburMC/game/mc/
 //!   launcher/   settings.json, accounts.json, redirect.json   (never moves)
-//!   versions/ libraries/ assets/ runtime/ instances/ loaders/
+//!   versions/ libraries/ assets/ runtime/ instances/ backups/ loaders/
 //!   skins/ modpacks/ cache/ logs/                              (content, may be redirected)
 //! ```
 //!
@@ -35,6 +35,7 @@ const CONTENT_DIRS: &[&str] = &[
     "assets",
     "runtime",
     "instances",
+    "backups",
     "loaders",
     "skins",
     "modpacks",
@@ -247,6 +248,10 @@ impl Paths {
     }
     pub fn instances(&self) -> PathBuf {
         self.content.join("instances")
+    }
+    /// World backups, one folder per instance (K114).
+    pub fn backups(&self) -> PathBuf {
+        self.content.join("backups")
     }
     pub fn loaders(&self) -> PathBuf {
         self.content.join("loaders")

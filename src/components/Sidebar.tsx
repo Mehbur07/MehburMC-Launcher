@@ -1,4 +1,5 @@
 import {
+  Box,
   Boxes,
   Compass,
   Download,
@@ -23,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { useApp, type View } from "../stores/app";
 import { LOCAL_LOCKED, useAuth } from "../stores/auth";
 import { totalUnread, useFriends } from "../stores/friends";
+import { useSchematics } from "../stores/schematics";
 import { useSupport } from "../stores/support";
 import { isActive, useTasks } from "../stores/tasks";
 
@@ -33,6 +35,7 @@ const ITEMS: NavItem[] = [
   { view: "instances", icon: Boxes },
   { view: "browse", icon: Compass },
   { view: "modToggle", icon: ToggleRight },
+  { view: "schematics", icon: Box },
   { view: "accounts", icon: UserRound },
   { view: "skins", icon: Shirt },
   { view: "friends", icon: Users },
@@ -53,11 +56,14 @@ function useNavState() {
   const isAdmin = useAuth((s) => (s.status?.rank ?? 0) > 0);
   const support = useSupport((s) => s.unread);
   const local = useAuth((s) => s.status?.localAccount ?? false);
+  const schematics = useSchematics((s) => s.available);
   const playing = useTasks((s) =>
     Object.values(s.tasks).some((t) => isActive(t) && t.status === "playing"),
   );
 
-  const main = ITEMS.filter(({ view: v }) => !local || !LOCAL_LOCKED.has(v));
+  const main = ITEMS.filter(({ view: v }) => !local || !LOCAL_LOCKED.has(v)).filter(
+    ({ view: v }) => v !== "schematics" || schematics,
+  );
   const extra: NavItem[] = [
     ...(isAdmin ? [{ view: "admin" as const, icon: ShieldAlert }] : []),
     ...(!local ? [{ view: "support" as const, icon: LifeBuoy }] : []),

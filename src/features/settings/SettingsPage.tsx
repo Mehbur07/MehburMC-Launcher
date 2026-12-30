@@ -88,6 +88,27 @@ export function SettingsPage() {
             className="w-48 accent-[var(--mc-accent)]"
           />
         </Row>
+        <Row label={t("settings.autoBackup")} hint={t("settings.autoBackupHint")}>
+          <Toggle
+            checked={settings.autoBackup}
+            onChange={(v) => void update({ autoBackup: v })}
+            label={t("settings.autoBackup")}
+          />
+        </Row>
+        <Row label={t("settings.backupKeep")} hint={t("settings.backupKeepHint")}>
+          <select
+            value={settings.backupKeep}
+            onChange={(e) => void update({ backupKeep: Number(e.target.value) })}
+            aria-label={t("settings.backupKeep")}
+            className="rounded-md border border-line bg-surface-2 px-3 py-2 text-sm focus:border-accent"
+          >
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </Row>
         <Row label={t("settings.concurrency")} hint={t("settings.concurrencyHint")}>
           <input
             type="number"
@@ -113,6 +134,31 @@ export function SettingsPage() {
       {!(auth?.localAccount ?? false) && (
         <Section title={t("settings.voice.title")}>
           <VoiceSection />
+        </Section>
+      )}
+
+      {!(auth?.localAccount ?? false) && (
+        <Section title={t("nav.friends")}>
+          <Row label={t("settings.shareActivity")} hint={t("settings.shareActivityHint")}>
+            <Toggle
+              checked={settings.shareActivity}
+              // Turning it back on later must not share the server again unasked.
+              onChange={(v) =>
+                void update(
+                  v ? { shareActivity: true } : { shareActivity: false, shareServer: false },
+                )
+              }
+              label={t("settings.shareActivity")}
+            />
+          </Row>
+          <Row label={t("settings.shareServer")} hint={t("settings.shareServerHint")}>
+            <Toggle
+              checked={settings.shareActivity && settings.shareServer}
+              disabled={!settings.shareActivity}
+              onChange={(v) => void update({ shareServer: v })}
+              label={t("settings.shareServer")}
+            />
+          </Row>
         </Section>
       )}
 

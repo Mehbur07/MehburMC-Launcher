@@ -34,6 +34,22 @@ voiceInputDevice?: string,
  */
 voiceHideIp: boolean, 
 /**
+ * Back up changed worlds before the game starts (K114).
+ */
+autoBackup: boolean, 
+/**
+ * Automatic backups kept per world.
+ */
+backupKeep: number, 
+/**
+ * Friends see the version and loader being played (K116).
+ */
+shareActivity: boolean, 
+/**
+ * Friends also see the server; needs `share_activity`.
+ */
+shareServer: boolean, 
+/**
  * Telefon oyun ayarları (A3, K105); masaüstünde kullanılmaz.
  */
 phone: PhoneSettings, };

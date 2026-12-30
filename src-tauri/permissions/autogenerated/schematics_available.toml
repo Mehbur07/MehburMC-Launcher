@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-schematics-available"
+description = "Enables the schematics_available command without any pre-configured scope."
+commands.allow = ["schematics_available"]
+
+[[permission]]
+identifier = "deny-schematics-available"
+description = "Denies the schematics_available command without any pre-configured scope."
+commands.deny = ["schematics_available"]

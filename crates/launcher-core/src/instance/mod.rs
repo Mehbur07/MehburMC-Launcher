@@ -1,6 +1,7 @@
 //! Instances: isolated game directories under `instances/<id>/` with an
 //! `instance.json` describing version, loader and per-instance settings.
 
+pub mod backups;
 pub mod files;
 pub mod mod_groups;
 pub mod transfer;
@@ -517,6 +518,7 @@ impl InstanceStore {
             return Err(CoreError::InstanceNotFound(id.to_owned()));
         }
         std::fs::remove_dir_all(&dir).map_err(|e| CoreError::io(&dir, e))?;
+        backups::forget(self, id);
         LauncherState::update(&self.paths, |s| {
             s.instance_order.retain(|x| x != id);
             if s.selected_instance.as_deref() == Some(id) {
@@ -675,6 +677,16 @@ impl Running {
             .expect("running lock")
             .by_instance
             .contains_key(id)
+    }
+
+    /// How many operations or games hold the instance.
+    pub fn holders(&self, id: &str) -> usize {
+        self.0
+            .lock()
+            .expect("running lock")
+            .by_instance
+            .get(id)
+            .map_or(0, Vec::len)
     }
 
     pub fn ensure_idle(&self, inst: &Instance) -> Result<()> {

@@ -1,5 +1,6 @@
 mod bridge;
 mod commands;
+mod deep_link;
 mod game_engine;
 mod state;
 
@@ -11,7 +12,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder}
 
 use crate::commands::{
     accounts, admin, auth, calls, content, data, dialogs, files, friends, home, instances, library,
-    loaders, play, servers, skins, support, textures, update,
+    loaders, play, schematics, servers, skins, support, textures, update,
 };
 use crate::state::AppState;
 
@@ -39,6 +40,8 @@ pub fn run() {
             // Brings the window back, also when it was closed for a game (K93).
             play::reopen_window(app);
         }))
+        // After single-instance: a second start forwards its mehburmc:// link (K112).
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_updater::Builder::new().build());
 
     builder
@@ -75,9 +78,14 @@ pub fn run() {
                 let names = launcher.clone();
                 tauri::async_runtime::spawn(async move { names.sync_account_names().await });
                 tauri::async_runtime::spawn(friends::heartbeat_loop(launcher.clone()));
+                let playing = launcher.clone();
+                tauri::async_runtime::spawn(async move {
+                    playing.friends.activity_loop(&playing.activity).await
+                });
                 tauri::async_runtime::spawn(calls::poll_loop(app.handle().clone(), launcher));
             }
             app.manage(app_state);
+            deep_link::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -126,7 +134,17 @@ pub fn run() {
             files::set_content_enabled,
             files::mod_groups,
             files::save_mod_groups,
+            schematics::list_schematics,
+            schematics::schematics_available,
+            schematics::schematic_details,
+            schematics::schematic_mesh,
+            schematics::open_schematics_folder,
             files::delete_instance_file,
+            files::list_worlds,
+            files::backup_world,
+            files::restore_world,
+            files::delete_world,
+            files::delete_backup,
             files::read_instance_log,
             loaders::list_loader_versions,
             loaders::import_optifine,
@@ -134,6 +152,8 @@ pub fn run() {
             content::search_modrinth,
             content::project_versions,
             content::install_content,
+            content::install_performance_mods,
+            content::install_missing_mod,
             content::scan_content,
             content::update_content,
             content::transfer_mods,
@@ -243,6 +263,7 @@ pub fn run() {
             calls::call_signal,
             calls::call_ice_config,
             calls::calls_snapshot,
+            deep_link::take_deep_link,
         ])
         .build(tauri::generate_context!())
         .expect("error while building MehburMC Launcher")

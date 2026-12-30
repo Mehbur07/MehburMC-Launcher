@@ -5,6 +5,7 @@ import {
   FileText,
   Layers,
   MemoryStick,
+  Play,
   Puzzle,
   SquareTerminal,
   Wrench,
@@ -15,11 +16,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Modal } from "../../components/ui";
-import { repair } from "../../lib/actions";
+import { play, repair } from "../../lib/actions";
 import { ipc, toErrorPayload } from "../../lib/ipc";
 import type { CrashKind } from "../../lib/ipc/bindings/CrashKind";
 import { useApp } from "../../stores/app";
 import { useCrash } from "../../stores/crash";
+import { CrashFixes } from "./CrashFixes";
 
 const ICONS: Record<CrashKind, LucideIcon> = {
   outOfMemory: MemoryStick,
@@ -57,8 +59,10 @@ export function CrashDialog() {
   const openInstance = useApp((s) => s.openInstance);
   const openConsole = useApp((s) => s.openConsole);
   const [copied, setCopied] = useState(false);
+  const [fixed, setFixed] = useState(false);
   const close = () => {
     setCopied(false);
+    setFixed(false);
     closeStore();
   };
 
@@ -117,7 +121,18 @@ export function CrashDialog() {
               {t("home.showConsole")}
             </Button>
           )}
-          {first === "corruptFile" ? (
+          {fixed ? (
+            <Button
+              variant="primary"
+              onClick={() => {
+                void play(info.instanceId);
+                close();
+              }}
+            >
+              <Play size={14} />
+              {t("crash.quick.playAgain")}
+            </Button>
+          ) : first === "corruptFile" ? (
             <Button
               variant="primary"
               onClick={() => {
@@ -159,6 +174,12 @@ export function CrashDialog() {
             {info.summary}
           </pre>
         )}
+
+        <CrashFixes
+          key={`${info.instanceId}-${info.crashReport ?? info.summary ?? ""}`}
+          info={info}
+          onFixed={setFixed}
+        />
 
         {info.diagnoses.length === 0 ? (
           <div className="rounded-md border border-line bg-surface-2/60 p-4 text-sm">

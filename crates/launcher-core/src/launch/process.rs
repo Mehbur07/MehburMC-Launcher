@@ -33,6 +33,10 @@ pub struct GameExit {
 /// Lines of game output kept in memory for crash analysis.
 const TAIL_LINES: usize = 400;
 
+/// Sees every line of game output; `true` marks the bare message of a
+/// structured log event, `false` plain output.
+pub type LineReader = Box<dyn Fn(&str, bool) + Send + Sync>;
+
 /// Optional callbacks while the game runs.
 #[derive(Default)]
 pub struct RunHooks {
@@ -42,6 +46,8 @@ pub struct RunHooks {
     /// Used when the launcher quits while the game keeps running: a pipe
     /// whose reader is gone can block the game's logging thread.
     pub output_file: Option<PathBuf>,
+    /// Called for every line of game output.
+    pub on_line: Option<LineReader>,
 }
 
 /// How often a followed output file is polled for new lines.
@@ -105,6 +111,7 @@ pub async fn run_with(
     let secrets = Arc::new(prepared.secrets.clone());
     let tail: Shared<VecDeque<String>> = Arc::new(Mutex::new(VecDeque::with_capacity(TAIL_LINES)));
     let on_ready = Arc::new(Mutex::new(hooks.on_ready));
+    let on_line: Arc<Option<_>> = Arc::new(hooks.on_line);
     let exited = Arc::new(AtomicBool::new(false));
     let spawn_pump = |stream, which, follow: Option<Arc<AtomicBool>>| {
         tokio::spawn(pump(
@@ -116,6 +123,7 @@ pub async fn run_with(
                 secrets: secrets.clone(),
                 tail: tail.clone(),
                 on_ready: on_ready.clone(),
+                on_line: on_line.clone(),
             },
             follow,
         ))
@@ -208,6 +216,7 @@ struct Pump {
     secrets: Arc<Vec<String>>,
     tail: Shared<VecDeque<String>>,
     on_ready: Shared<Option<Box<dyn FnOnce() + Send>>>,
+    on_line: Arc<Option<LineReader>>,
 }
 
 /// Reads lines until EOF. With `follow`, EOF only ends the loop once the
@@ -220,6 +229,7 @@ async fn pump(stream: Box<dyn AsyncRead + Unpin + Send>, p: Pump, follow: Option
         secrets,
         tail,
         on_ready,
+        on_line,
     } = p;
     let mut reader = BufReader::new(stream);
     let mut buf = Vec::new();
@@ -234,6 +244,9 @@ async fn pump(stream: Box<dyn AsyncRead + Unpin + Send>, p: Pump, follow: Option
             && let Some(f) = on_ready.lock().ok().and_then(|mut g| g.take())
         {
             f();
+        }
+        if let Some(f) = on_line.as_ref() {
+            f(&line, parsed.thread.is_some());
         }
         if let Ok(mut t) = tail.lock() {
             if t.len() == TAIL_LINES {
@@ -531,6 +544,7 @@ mod tests {
             on_ready: Arc::new(Mutex::new(Some(Box::new(move || {
                 r.store(true, Ordering::SeqCst)
             })))),
+            on_line: Arc::new(None),
         };
         let f = tokio::fs::File::open(&path).await.unwrap();
         let h = tokio::spawn(pump(Box::new(f), p, Some(exited.clone())));

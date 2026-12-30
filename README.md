@@ -36,6 +36,8 @@ güncel tutar: yeni sürüm çıkınca başlık çubuğunda **Güncelle** butonu
   görme, `.mrpack` içe aktarma.
 - **Mod Toggle:** modları tek tıkla açıp kapatma, mod grupları ve bir profilin bütün modlarını başka
   bir profile aktarma (farklı sürüme aktarırken uygun sürümü Modrinth'ten bulur).
+- **Şematikler:** Litematica ile kaydedilen yapıları oyunun dokularıyla döndürülebilen 3D önizlemede
+  görme ve malzeme listesi.
 - **Skin & Cape:** skin ve pelerin kütüphanesi, hazır koleksiyonlar, 3B önizlemeli piksel editörü,
   toplulukla paylaşma.
 - **Arkadaşlar:** arkadaş koduyla ekleme, mesajlaşma, grup sohbetleri, sesli arama (16 kişiye kadar),
