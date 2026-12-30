@@ -216,6 +216,17 @@ Profile çift tıkla: **Genel** (oynama süresi, son oynama, loader), **Modlar**
 **Shader Pack**, **Dünyalar**, **Ekran görüntüleri**, **Loglar** ve **Ayarlar** (ad, simge,
 Java, RAM, JVM argümanları, çözünürlük).
 
+**Dünya yedekleri** (**Dünyalar** sekmesi): yedek, dünyanın başka yerde duran bir kopyasıdır.
+- Oyun açılmadan önce, son yedekten beri değişen dünyalar kendiliğinden yedeklenir. Her dünyanın son
+  3 otomatik yedeği saklanır; sayıyı değiştirmek ya da özelliği kapatmak için Ayarlar → Oyun.
+  2 GB'tan büyük dünyalar kendiliğinden yedeklenmez, "Otomatik yedeklenmez" yazar.
+- **Yedekle** hemen bir yedek alır. Elle aldığın yedekler kendiliğinden silinmez.
+- **Yedekler** listesinde **Geri yükle**, dünyayı o tarihteki haline döndürür. Dünyanın o anki hali
+  önce yedeklenir, istersen ona geri dönebilirsin.
+- Dünya silerken **Silmeden önce yedekle** kutusu işaretli gelir. Silinen dünya, yedeği durdukça
+  listede "Silinmiş" olarak görünür ve geri yüklenebilir.
+- Oyun açıkken yedekleme, geri yükleme ve silme kilitlidir. Profili silersen yedekleri de silinir.
+
 Profil menüsünden (⋮) kopyalama, `.zip` olarak dışa aktarma ve silme yapılabilir; başka bir
 bilgisayara taşımak için **Profiller → İçe aktar**.
 
@@ -230,7 +241,7 @@ bilgisayara taşımak için **Profiller → İçe aktar**.
     ton çubuğu ve renk kodu var; launcher seçtiğin renge anında döner. Çok koyu renkler yazılar
     okunabilsin diye biraz daha açık gösterilir.
 - **Oyun**: oyun açılınca launcher'ın ne yapacağı (küçült / kapat / kapat, oyun kapanınca aç /
-  açık bırak), varsayılan RAM, eşzamanlı indirme sayısı.
+  açık bırak), varsayılan RAM, eşzamanlı indirme sayısı, dünyaları otomatik yedekleme.
   - "Kapat" seçiliyse launcher oyun ana menüye gelince kapanır, oyun çalışmaya devam eder
     (o oturumun oynama süresi kaydedilmez). Sesli aramadaysan launcher kapanmaz, küçülür.
   - "Kapat, oyun kapanınca aç" seçiliyse pencere oyun ana menüye gelince kapanır, launcher arka
@@ -250,6 +261,7 @@ Varsayılan konum `%APPDATA%\MehburMC\game\mc\`:
 launcher\    settings.json, accounts.json, state.json (hiç taşınmaz)
 versions\  libraries\  assets\  runtime\ (Java)
 instances\   profiller
+backups\     dünya yedekleri
 skins\  modpacks\  cache\  logs\
 ```
 

@@ -5,6 +5,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 
 ## [Unreleased]
 
+### Eklendi
+- **Dünya yedekleme:** oyun açılmadan önce değişen dünyalar kendiliğinden yedeklenir. Profilin
+  **Dünyalar** sekmesinden elle yedek alabilir, bozulan ya da silinen bir dünyayı **Geri yükle** ile
+  kurtarabilirsin. Dünya silerken önce yedeklemek ister misin diye sorulur. Kaç yedek saklanacağı
+  Ayarlar → Oyun'dan seçilir.
+
 ### Güvenlik
 - Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
   kapatılmış sürüme güncellendi.

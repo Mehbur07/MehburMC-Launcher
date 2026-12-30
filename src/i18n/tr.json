@@ -118,7 +118,11 @@
       "stopTest": "Durdur",
       "hideIp": "IP adresimi gizle",
       "hideIpHint": "Ses Cloudflare aktarım sunucusu üzerinden gider, aramadaki kişiler IP adresini göremez. Kapatırsan ses doğrudan gider (biraz daha az gecikme), ama karşı taraf IP adresini görebilir."
-    }
+    },
+    "autoBackup": "Dünyaları otomatik yedekle",
+    "autoBackupHint": "Oyun açılmadan önce, son yedekten beri değişen dünyalar yedeklenir (2 GB'a kadar olanlar).",
+    "backupKeep": "Saklanacak otomatik yedek",
+    "backupKeepHint": "Dünya başına. Yenisi alınınca en eskisi silinir; elle aldığın yedekler hep durur."
   },
   "startup": {
     "title": "Launcher başlatılamadı",
@@ -336,7 +340,7 @@
     "drag": "Sürükleyerek sırala",
     "playTime": "Oynama süresi",
     "deleteTitle": "Profil silinsin mi?",
-    "deleteBody": "\"{{name}}\" profili, dünyaları ve modlarıyla birlikte kalıcı olarak silinecek.",
+    "deleteBody": "\"{{name}}\" profili; dünyaları, dünya yedekleri ve modlarıyla birlikte kalıcı olarak silinecek.",
     "importModpack": "Modpack içe aktar"
   },
   "instance": {
@@ -403,7 +407,6 @@
       "mods": "Mod yok",
       "resourcePacks": "Resource pack yok",
       "shaderPacks": "Shader pack yok",
-      "saves": "Henüz dünya yok",
       "screenshots": "Ekran görüntüsü yok",
       "logs": "Log dosyası yok"
     },
@@ -411,8 +414,55 @@
     "screenshotsHint": "Oyunda F2 ile ekran görüntüsü al.",
     "enabled": "Etkin",
     "deleteTitle": "Silinsin mi?",
-    "deleteBody": "\"{{name}}\" kalıcı olarak silinecek.",
-    "deleteWorld": "\"{{name}}\" dünyası kalıcı olarak silinecek. Bu işlem geri alınamaz."
+    "deleteBody": "\"{{name}}\" kalıcı olarak silinecek."
+  },
+  "worlds": {
+    "count": "{{count}} dünya",
+    "empty": "Henüz dünya yok",
+    "autoOn": "Değişen dünyalar, oyun açılmadan önce kendiliğinden yedeklenir.",
+    "autoOff": "Otomatik yedekleme Ayarlar'dan kapatılmış. Yalnızca elle yedek alınır.",
+    "playing": "Bu profil şu an kullanılıyor. Yedeklemek ya da geri yüklemek için önce oyunu kapat.",
+    "gone": "Silinmiş",
+    "tooBig": "Otomatik yedeklenmez",
+    "tooBigHint": "2 GB'tan büyük dünyalar oyunun açılışını bekletmesin diye kendiliğinden yedeklenmez. \"Yedekle\" ile elle yedekleyebilirsin.",
+    "backup": "Yedekle",
+    "backupNamed": "Yedekle: {{name}}",
+    "deleteNamed": "Dünyayı sil: {{name}}",
+    "backups": "Yedekler ({{count}})",
+    "noBackups": "Yedek yok",
+    "kind": {
+      "auto": "Otomatik",
+      "manual": "Elle",
+      "beforeRestore": "Geri yüklemeden önce"
+    },
+    "restore": "Geri yükle",
+    "deleteBackup": "Yedeği sil",
+    "backingUp": "Yedekleniyor…",
+    "restoring": "Geri yükleniyor…",
+    "deleting": "Siliniyor…",
+    "backedUp": "\"{{name}}\" yedeklendi.",
+    "restored": "\"{{name}}\" geri yüklendi.",
+    "deleted": "\"{{name}}\" silindi.",
+    "deletedWithBackup": "\"{{name}}\" silindi. Yedeği bu listede duruyor.",
+    "backupDeleted": "Yedek silindi.",
+    "backupFirst": "Silmeden önce yedekle ({{size}})",
+    "deleteForever": "Bu dünyanın hiç yedeği yok. Silersen geri getiremezsin.",
+    "deleteKeepsOld": "Eski yedekler durur, ama son yedekten sonra yaptıkların geri gelmez.",
+    "confirm": {
+      "deleteWorld": {
+        "title": "Dünya silinsin mi?",
+        "body": "\"{{name}}\" dünyası silinecek."
+      },
+      "restore": {
+        "title": "Yedek geri yüklensin mi?",
+        "body": "\"{{name}}\" dünyası {{date}} tarihindeki haline dönecek. Şu anki hali önce yedeklenir, istersen ona geri dönebilirsin.",
+        "bodyGone": "\"{{name}}\" dünyası {{date}} tarihindeki haliyle geri gelecek."
+      },
+      "deleteBackup": {
+        "title": "Yedek silinsin mi?",
+        "body": "\"{{name}}\" dünyasının {{date}} tarihli yedeği kalıcı olarak silinecek."
+      }
+    }
   },
   "logs": {
     "crash": "Crash"
@@ -463,6 +513,7 @@
     "natives": "Native dosyalar",
     "assets": "Asset'ler",
     "java": "Java",
+    "backup": "Dünyalar yedekleniyor",
     "launching": "Başlatılıyor",
     "content": "İçerik"
   },

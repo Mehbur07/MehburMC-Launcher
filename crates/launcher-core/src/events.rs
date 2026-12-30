@@ -23,6 +23,8 @@ pub enum Stage {
     Natives,
     Assets,
     Java,
+    /// Backing up worlds before the game starts (K114).
+    Backup,
     Launching,
 }
 

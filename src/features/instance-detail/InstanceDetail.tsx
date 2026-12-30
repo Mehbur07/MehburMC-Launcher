@@ -8,11 +8,11 @@ import { useApp } from "../../stores/app";
 import { useInstances } from "../../stores/instances";
 import { loaderLabel } from "../instances/loaderLabels";
 import { ContentTab } from "./ContentTab";
-import { FilesTab } from "./FilesTab";
 import { GeneralTab } from "./GeneralTab";
 import { LogsTab } from "./LogsTab";
 import { ScreenshotsTab } from "./ScreenshotsTab";
 import { SettingsTab } from "./SettingsTab";
+import { WorldsTab } from "./WorldsTab";
 
 const TABS = [
   "general",
@@ -85,7 +85,7 @@ export function InstanceDetail() {
         {tab === "mods" && <ContentTab inst={inst} folder="mods" />}
         {tab === "resourcePacks" && <ContentTab inst={inst} folder="resourcePacks" />}
         {tab === "shaderPacks" && <ContentTab inst={inst} folder="shaderPacks" />}
-        {tab === "saves" && <FilesTab inst={inst} folder="saves" />}
+        {tab === "saves" && <WorldsTab inst={inst} />}
         {tab === "screenshots" && <ScreenshotsTab inst={inst} />}
         {tab === "logs" && <LogsTab inst={inst} />}
         {tab === "settings" && <SettingsTab inst={inst} />}

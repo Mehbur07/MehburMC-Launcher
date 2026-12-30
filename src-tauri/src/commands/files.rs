@@ -1,3 +1,4 @@
+use launcher_core::instance::backups::{WorldBackup, WorldEntry};
 use launcher_core::instance::files::{self, FileEntry, Folder};
 use launcher_core::instance::mod_groups::ModGroup;
 use tauri::{AppHandle, Manager, State};
@@ -96,4 +97,53 @@ pub async fn read_instance_log(
 ) -> CmdResult<String> {
     let l = state.launcher()?.clone();
     blocking(move || files::read_text(&l.instances, &id, folder, &name)).await
+}
+
+/// Worlds of an instance with their backups (K114).
+#[tauri::command]
+pub async fn list_worlds(state: State<'_, AppState>, id: String) -> CmdResult<Vec<WorldEntry>> {
+    let l = state.launcher()?.clone();
+    blocking(move || l.worlds(&id)).await
+}
+
+#[tauri::command]
+pub async fn backup_world(
+    state: State<'_, AppState>,
+    id: String,
+    world: String,
+) -> CmdResult<WorldBackup> {
+    let l = state.launcher()?.clone();
+    blocking(move || l.backup_world(&id, &world)).await
+}
+
+#[tauri::command]
+pub async fn restore_world(
+    state: State<'_, AppState>,
+    id: String,
+    backup: String,
+) -> CmdResult<()> {
+    let l = state.launcher()?.clone();
+    let keep = state.settings().backup_keep;
+    blocking(move || l.restore_world(&id, &backup, keep)).await
+}
+
+#[tauri::command]
+pub async fn delete_world(
+    state: State<'_, AppState>,
+    id: String,
+    world: String,
+    backup_first: bool,
+) -> CmdResult<()> {
+    let l = state.launcher()?.clone();
+    blocking(move || l.delete_world(&id, &world, backup_first)).await
+}
+
+#[tauri::command]
+pub async fn delete_backup(
+    state: State<'_, AppState>,
+    id: String,
+    backup: String,
+) -> CmdResult<()> {
+    let l = state.launcher()?.clone();
+    blocking(move || l.delete_backup(&id, &backup)).await
 }

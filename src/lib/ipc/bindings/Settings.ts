@@ -31,4 +31,12 @@ voiceInputDevice?: string,
 /**
  * Send call audio through the TURN relay so others never see our IP (K86).
  */
-voiceHideIp: boolean, };
+voiceHideIp: boolean, 
+/**
+ * Back up changed worlds before the game starts (K114).
+ */
+autoBackup: boolean, 
+/**
+ * Automatic backups kept per world.
+ */
+backupKeep: number, };
