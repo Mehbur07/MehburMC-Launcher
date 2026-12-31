@@ -127,6 +127,7 @@ object GameLauncher {
         Logger.appendToLog("Java ${plan.javaMajor}, ${memory} MB, LWJGL ${plan.lwjgl}")
 
         prepareOptions(plan.gameDir, windowWidth, windowHeight)
+        copyAwtLibrary(nativeDir, File(home, jreLib))
         initJavaRuntime(home, jreLib, jvmLibDir, nativeDir)
         JREUtils.setupExitMethod(activity.application)
         JREUtils.initializeHooks()
@@ -287,6 +288,17 @@ object GameLauncher {
             if (f.isFile) return f.absolutePath
         }
         return name
+    }
+
+    /**
+     * Android JRE paketinde `libawt_xawt.so` yoktur; AWT onu yalnız Java'nın
+     * kendi klasöründe arar. Motorla gelen kopya oraya konur (Amethyst:
+     * copyDummyNativeLib), yoksa oyun daha açılmadan UnsatisfiedLinkError verir.
+     */
+    private fun copyAwtLibrary(nativeDir: String, jreLibDir: File) {
+        val name = "libawt_xawt.so"
+        // Yalnız 7 KB: her açılışta yenilenir, eski ya da yarım kopya kalmaz.
+        File(nativeDir, name).copyTo(File(jreLibDir, name), overwrite = true)
     }
 
     /** JRE kütüphanelerini doğru sırayla yükler (Amethyst: initJavaRuntime). */

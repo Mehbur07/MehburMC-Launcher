@@ -16,6 +16,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
   Sunucusunu da paylaşıyorsa **Yanına git** ile seçtiğin profille aynı sunucuya bağlanabilirsin.
   Ayarlar → Arkadaşlar'da iki şalter var: oyun bilgisi açık, sunucu adresi kapalı başlar.
 
+### Düzeltildi
+- **Android'de oyun hiç açılmıyordu:** OYNA'ya basınca oyun ekranı hemen kapanıyordu. Ekranın açılış
+  sırası düzeltildi, oyun motorunun ve Java'nın eksik olan iki parçası eklendi.
+
 ### Güvenlik
 - Linux sürümünün masaüstüyle konuşmak için kullandığı kütüphane (zbus) güvenlik açıkları
   kapatılmış sürüme güncellendi.
