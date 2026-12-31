@@ -63,7 +63,6 @@ class GameActivity : Activity(), CallbackBridge.GrabListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        hideSystemBars()
 
         val planPath = intent.getStringExtra(EXTRA_PLAN)
         plan = try {
@@ -106,6 +105,9 @@ class GameActivity : Activity(), CallbackBridge.GrabListener {
             setMargins(0, dp(8), dp(8), 0)
         })
         setContentView(root)
+        // Pencerenin görünümü setContentView ile oluşur; ondan önce insetsController
+        // çağrısı Android 11+ sürümlerde çöker.
+        hideSystemBars()
 
         surface.holder.addCallback(SurfaceCallbacks())
         surface.setOnTouchListener(Touch())
