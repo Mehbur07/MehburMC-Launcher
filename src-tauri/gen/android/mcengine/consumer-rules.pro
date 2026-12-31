@@ -3,6 +3,7 @@
 -keep class net.kdt.pojavlaunch.** { *; }
 -keep class org.lwjgl.glfw.CallbackBridge { *; }
 -keep class com.oracle.dalvik.VMLauncher { *; }
+-keep class com.bytedance.android.bytehook.ByteHook { *; }
 -keep class com.mehbur.mcengine.GameActivity { *; }
 -keepclasseswithmembernames class * {
     native <methods>;
